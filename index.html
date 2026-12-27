@@ -220,6 +220,13 @@
     #status:empty{margin:0}
   }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#16395b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ICD-10">
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </head>
 <body>
 <header class="site-hdr">
@@ -2929,7 +2936,7 @@ document.getElementById("fbClearAll").onclick=()=>{
 };
 
 document.getElementById("meta").textContent=DB.version.split("(")[0];
-const PAGE_UPDATED="2026-12-26";   // build_html.py 自動填：網頁內容有變才換成當天
+const PAGE_UPDATED="2026-12-27";   // build_html.py 自動填：網頁內容有變才換成當天
 document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
 const qel=document.getElementById("q");
 let t;qel.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(indexReady)search(qel.value);},60);});
