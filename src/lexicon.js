@@ -142,6 +142,12 @@ const AMBIGUOUS_ABBR = {
 
 // 整句只有這幾個字時，官方沒有唯一的碼：照給候選，但明講要補什麼
 const AMBIGUOUS_PHRASE = [
+  [/^((陳舊性?|舊)骨折|骨折)(後)?(不|未|無|沒有?|延遲|畸形)?癒合(不良|遲緩)?$|^(fracture )?(non|mal)[- ]?union$/i,"請補骨折部位再查（例：左脛骨骨折不癒合）；碼用原骨折碼，第 7 碼選未癒合 K 或癒合不良 P。",true],
+  [/^(轉診|轉院|轉入|轉出)$/,"轉診不是診斷，請輸入病人的診斷再查。",true],
+  [/^足底筋膜(斷裂|撕裂傷?|破裂|受傷|損傷)$|^plantar fascia (rupture|tear)$/i,"以外傷計；沒有外傷、長期足底筋膜炎造成的請選 M72.2。"],
+  [/石膏(太緊|過緊|壓迫)$|^(tight cast|cast too tight)$/i,"以石膏調整計；已有腔室症候群請另查「腔室症候群」，原本的骨折碼也要編。"],
+  [/^(造口|人工肛門).*(感染)$|^stoma infection$/,"K94.02 是結腸造口，小腸造口選 K94.12；胃造口 K94.22、氣切口 J95.02。"],
+  [/^(毒品過量|吸毒過量|毒品中毒|吸毒中毒)$/,"知道是哪一種請直接查：安非他命、海洛因、K 他命、大麻、古柯鹼。"],
   [/^(深頸部?感染|deep neck infection)$/i,"深頸部感染沒有單一官方碼：咽後／咽旁膿瘍 J39.0、頸部皮下膿瘍 L02.11、口底蜂窩組織炎 K12.2，請依部位選。"],
   [/^(急性[上下]?肢體?缺血|[上下]?肢體?急性缺血|acute (upper |lower )?limb ischemia)$/i,"I74.- 用於已確認動脈栓塞或血栓；病因未明時官方索引給 I99.8。"],
   [/^(術後出血|postoperative (bleeding|hemorrhage))$/i,"沒寫出血部位：L76.22 只限皮膚／皮下；消化道 K91.840、泌尿生殖 N99.820、肌肉骨骼 M96.830，請依器官選。"],
@@ -268,7 +274,7 @@ const BURN_RE = /燒燙傷|燙傷|燒傷|灼傷|腐蝕傷|\bburns?\b|\bscald/i;
 const CORROSION_RE = /化學性?|腐蝕|強酸|強鹼|酸|鹼|chemical|corrosi|\bacid\b|alkali/i;
 const NERVE_LESION_RE = /病變|病灶|麻痺|麻痹|壓迫|神經炎/;
 const STING_RE = /叮|螫|蟄|咬|刺|\bstings?\b|\bstung\b/i;
-const TOOTH_RE = /^(?!.*(假牙|植牙|牙冠|牙套|牙橋|乳牙|補牙)).*(牙(?!齦|齒齦|周|槽|關|醫)|\b(tooth|teeth)\b)/i;
+const TOOTH_RE = /^(?!.*(假牙|植牙|牙冠|牙套|牙橋|乳牙|補牙)).*(牙(?!齦|齒齦|周|槽|關|醫)|[臼智犬門]齒|\b(tooth|teeth)\b)/i;
 // 口語 → 碼名用字；只在外傷句改寫(官方中文碼名沒有「割傷/舌頭/眉毛」)
 const TRAUMA_LAY = [
   [/\bnon[-\s]+traumatic\b/gi, "nontraumatic"],

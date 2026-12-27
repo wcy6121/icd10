@@ -396,7 +396,12 @@ M17.11/M17.12/M17.9/M17.0|knee osteoarthritis|膝關節退化|oa knee;膝部退�
 M77.11/M77.12/M77.10|tennis elbow|網球肘|lateral epicondylitis
 M65.30|trigger finger|板機指|扳機指
 G56.01/G56.02/G56.00/G56.03|carpal tunnel syndrome|腕隧道症候群|cts
-M72.2|plantar fasciitis|足底筋膜炎|
+*M72.2|plantar fasciitis|足底筋膜炎|
+S96.811/S96.812/S96.819|plantar fascia rupture|足底筋膜斷裂|足底筋膜撕裂;足底筋膜撕裂傷;足底筋膜破裂;足底筋膜受傷;足底筋膜損傷;plantar fascia tear
+*Z46.89,Z47.89|tight cast|石膏太緊|石膏過緊;石膏壓迫;腳石膏太緊;手石膏太緊;腿石膏太緊;小腿石膏太緊;前臂石膏太緊;手臂石膏太緊;石膏調整;更換石膏;cast too tight
+L24.B0,L24.B1,L24.B3|peristomal dermatitis|造口周圍炎|造口周圍皮膚炎;造口皮膚炎;造口發炎;造口周圍發炎;造口周圍紅腫
+L24.B3,L24.B1|pericolostomy dermatitis|腸造口周圍炎|腸造口周圍皮膚炎;腸造口皮膚炎;人工肛門周圍炎;人工肛門周圍皮膚炎
+K94.02,K94.12|stoma infection|造口感染|造口周圍感染;人工肛門感染
 M77.9|tendinitis|肌腱炎|
 M79.10|myalgia|肌肉痛|肌肉痠痛;肌肉酸痛;muscle pain
 S06.0XA|concussion|腦震盪|
@@ -439,7 +444,7 @@ T68|hypothermia|失溫|體溫過低
 T75.1|drowning|溺水|near drowning
 T75.4|electric injury|觸電|電擊傷;electrical injury;electric shock;電到;被電到;electrocution
 T50.901,T50.902,T50.904|drug overdose|藥物過量|od
-T40.601,T40.602,T40.604,T50.901|illicit drug overdose|毒品過量|吸毒過量
+T40.601,T40.602,T40.604,T50.901|illicit drug overdose|毒品過量|吸毒過量;毒品中毒;吸毒中毒
 T45.511,T45.512,T45.514|anticoagulant overdose|抗凝血劑過量|warfarin overdose;warfarin過量;warfarin poisoning
 T43.621,T43.622,T43.624|amphetamine intoxication|安非他命中毒|安非他命過量
 T40.1X1,T40.1X2,T40.1X4|heroin overdose|海洛因過量|海洛因中毒
@@ -612,6 +617,10 @@ T14.8,W34.00|gunshot wound|槍傷|gsw
 T14.8,W50.3|bite wound|咬傷|
 R58|massive bleeding|大量出血|流血不止;active bleeding;ecchymosis
 M84.40XA|pathological fracture|病理性骨折|
+*M84.48XA|pathological rib fracture|病理性肋骨骨折|肋骨病理性骨折
+M84.48XA|pathological vertebral fracture|病理性椎體骨折|椎體病理性骨折;病理性脊椎骨折;脊椎病理性骨折;腰椎病理性骨折;病理性腰椎骨折;胸椎病理性骨折;病理性胸椎骨折;頸椎病理性骨折;病理性頸椎骨折
+M80.08XA|osteoporotic vertebral fracture|骨鬆性椎體骨折|骨質疏鬆性椎體骨折;骨鬆椎體骨折;腰椎骨鬆骨折;腰椎骨鬆性骨折;胸椎骨鬆性骨折;脊椎骨鬆性骨折;骨質疏鬆性脊椎骨折;骨質疏鬆性腰椎骨折;骨質疏鬆性胸椎骨折
+M84.374A/M84.375A/M84.376A|metatarsal stress fracture|蹠骨疲勞性骨折|蹠骨壓力性骨折;足部壓力性骨折;足部疲勞性骨折;腳部壓力性骨折
 M84.30XA|stress fracture|疲勞性骨折|壓力性骨折
 W50.3,Y04.1|human bite|人咬傷|被人咬;被人咬傷
 W53.11,W53.01|rat bite|老鼠咬傷|被老鼠咬

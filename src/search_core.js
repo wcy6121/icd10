@@ -455,8 +455,8 @@ function splitInjuries(clause){
   });
 }
 // 否定詞後面只有身體組織的字＋傷型才算；「無名指骨折」「無移位骨折」「無外傷性骨折」不在此列
-const NEG_TISSUE="(?:[半月板盂唇韌帶肌腱軟骨內外側前後上下十字關節肋脊椎顱股脛腓橈尺肱髕盆鎖掌指趾跟阿基里斯旋轉袖肉開放閉鎖性頭腳足手腿膝踝肘腕肩髖胸腰頸臂部左右大小第一二三四五六七八九十蹠蹼骰楔\\d\\s]|非?移位性|粉碎性|複雜性|周邊|退化性|陳舊性|反覆|復發性|\\b(?:acl|pcl|mcl|lcl|ucl|tfcc|slap)\\b)*";
-const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷|傷口|(?<=[唇板骨節])退化)";
+const NEG_TISSUE="(?:[鼻頷顎半月板盂唇韌帶肌腱軟骨內外側前後上下十字關節肋脊椎顱股脛腓橈尺肱髕盆鎖掌指趾跟阿基里斯旋轉袖肉開放閉鎖性頭腳足手腿膝踝肘腕肩髖胸腰頸臂部左右大小第一二三四五六七八九十蹠蹼骰楔\\d\\s]|非?移位性|粉碎性|複雜性|周邊|退化性|陳舊性|反覆|復發性|\\b(?:acl|pcl|mcl|lcl|ucl|tfcc|slap)\\b)*";
+const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷史?|傷口|(?<=[唇板骨節])退化)";
 const NEG_ONE="(?<!有)(?:並無|並未|沒有|沒|無|未有|未見)(?:有|明顯的?|任何|合併|伴有|急性)*"+NEG_TISSUE+NEG_INJ+"(?:(?:或|及|和|與|跟|、)"+NEG_TISSUE+NEG_INJ+")*";
 const NEG_INJURY=NEG_ONE+"(?:\\s*(?:合併|而且|且|也|並且?|及|和|與)?\\s*"+NEG_ONE+")*";
 const NEG_INJURY_RE=new RegExp("^(.*?)"+NEG_INJURY+"(?:\\s*(?:無|沒有?)意識喪失)?[\\s。.!！]*$","i");
@@ -623,9 +623,9 @@ function encounterChoice(e,q){
   const low=raw.toLowerCase();
   const isFracture=/fracture/i.test((e&&e.en)||"") || /骨折/.test((e&&e.zh)||"");
   const sequela=/\bsequela(?:e)?\b|後遺症?|陳舊性後遺/i.test(low);
-  const delayed=/delayed\s+healing|延遲癒合/i.test(low);
-  const nonunion=/non[- ]?union|未癒合|不癒合/i.test(low);
-  const malunion=/mal[- ]?union|畸形癒合/i.test(low);
+  const delayed=/delayed\s+healing|延遲癒合|癒合遲緩/i.test(low);
+  const nonunion=/non[- ]?union|未癒合|不癒合|無癒合|沒有?癒合/i.test(low);
+  const malunion=/mal[- ]?union|畸形癒合|癒合不良/i.test(low);
   const subsequent=/\bsubsequent(?:\s+encounter)?\b|follow[- ]?up|後續照護|後續就醫|追蹤/i.test(low)||delayed||nonunion||malunion;
   // ICD-10-CM 的 initial encounter 指 active treatment，不等於「首次到本院就醫」。
   const initial=/\binitial(?:\s+encounter)?\b|\bactive\s+treatment\b|初期照護|急性治療/i.test(low);
@@ -748,6 +748,8 @@ function itemHasRecognizedBone(item,groups){
 
 // prefixes：可選的 ICD 碼段白名單（小人圖用）。給了就「硬過濾」只留這些碼段，
 // 且查無時不 fallback 全域（防錯碼）。文字 q 仍負責在白名單內排序（如 back/chest 細分）。
+// 病理性、壓力性、骨鬆性骨折在官方檔是 7 碼完整碼，D／G／K／P／S 都是後續照護或後遺症
+const LATE_FX_RE=/^M(?:80|84\.[3-6]).*[DGKPS]$/;
 function searchCore(IDX,q,scope,prefixes,loc=locDigits(q)){
   if(/[1-6]/.test(loc)) q=q.replace(LOC_TIME_RE," ");   // 時間長短已讀成第 6 碼，數字與單位不再拿去比對碼名
   if(TBI_RE.test(q)) q=q.replace(/昏迷(?!\s*(?:指數|量表))/g,"意識喪失");   // 腦震盪＋昏迷：找 S06，不是 R40.2 昏迷
@@ -760,6 +762,13 @@ function searchCore(IDX,q,scope,prefixes,loc=locDigits(q)){
     const analysis=analyzeQuery(q);
     if(analysis.blocked || analysis.queries.length>1) return [];
     if(analysis.queries.length===1) q=analysis.queries[0];
+    // 自發性／非外傷性骨折：官方索引 see Fracture, pathological
+    q=q.replace(/(?:自發性|非外傷性?|無外傷性)的?(?=\S{0,8}骨折)/g,"病理性").replace(/\b(?:spontaneous|non[- ]?traumatic)(?=\s+(?:\w+\s+){0,3}fracture)/gi,"pathological");
+    q=q.replace(/^.*石膏(?:太緊|過緊|壓迫).*$/,"石膏太緊").replace(/(?:[大小]?臼齒|智齒|犬齒|門齒)(?=很?疼?痛|蛀)/g,"牙齒").replace(/牙齒蛀牙/g,"蛀牙");
+    // 骨折不癒合：官方索引 see Fracture, by site；癒合狀態只決定第 7 碼（encounterChoice 讀原句），不拿去比對碼名
+    if(/骨折|fracture/i.test(q)&&!commonDxCodes(q)&&!/病理|壓力性|疲勞|骨鬆|骨質疏鬆|patholog|stress|osteopor/i.test(q)){
+      q=q.replace(/陳舊性?|(?:後)?(?:不|未|無|沒有?|延遲|畸形)癒合|癒合(?:不良|遲緩)/g,"").replace(/\b(?:(?:non|mal)[- ]?union|delayed healing)(?:\s+of)?\b/gi," ").trim();
+    }
     common=commonDxCodes(q);   // 急診常用診斷表：要在外傷口語改寫之前比對原句
     for(const [re,to] of TRAUMA_LAY) q=q.replace(re,to);
   }
@@ -783,6 +792,7 @@ function searchCore(IDX,q,scope,prefixes,loc=locDigits(q)){
   }
   const parsed = explicitPf ? null : traumaParse(q);
   const traumaPf = parsed && narrowPrefixes(IDX,parsed.prefixes,parsed.must);
+  const firstCare=!/後遺|後續|追蹤|癒合|回診|sequela|subsequent|follow|healing|union/i.test(q);
   function collect(pf){
     const res=[];
     for(const item of IDX){
@@ -796,6 +806,7 @@ function searchCore(IDX,q,scope,prefixes,loc=locDigits(q)){
       let sc;
       if(hasText){
         sc=scoreEntry(item,qtoks,cjk,qHasSide,qIdf,totalW,pf?0.05:undefined);
+        if(firstCare && LATE_FX_RE.test(item.e.c)) sc*=0.5;   // 沒寫後續或後遺症：初期照護碼排前面
         if(sc>0 && item.e.b) sc*=1.4;       // 急診常見診斷加權
       }else{
         sc = item.e.b ? 1.4 : 1;            // 純部位(無文字)：全列出，常見碼略前
