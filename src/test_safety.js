@@ -181,3 +181,16 @@ assert.strictEqual(C.encounterChoice(noGustiloFx,"subsequent open fracture nonun
 assert.strictEqual(C.encounterChoice(noGustiloFx,"subsequent open fracture malunion").value,"P");
 
 console.log("✅ clinical safety regression passed");
+
+// 2026-12-27：否定的傷寫在部位後、沒有空格，也不可變成可複製的確診碼
+for(const q of ["右膝沒有半月板撕裂","右肩無盂唇撕裂","左膝無骨折","右踝沒有扭傷","右膝無骨折或脫臼","胸部無肋骨骨折","有沒有骨折","左前臂沒有骨折。","右膝沒有ACL撕裂","左胸沒有割傷","右膝無骨折合併無韌帶斷裂","左外踝沒有無移位骨折","右肩有無脫臼","引流管阻塞","鼻部沒有鼻骨骨折","轉診","骨折不癒合","陳舊性骨折無癒合","骨折癒合不良","左後腳跟無阿基里斯腱斷裂","右胸壁沒有挫傷","右足無第五蹠骨骨折","右肩與左肩無盂唇撕裂","左髖沒有盂唇退化","右膝無反覆髕骨脫位","右膝沒有內側半月板複雜性撕裂"]){
+  const a=C.analyzeQuery(q);
+  assert.strictEqual(a.blocked,true,`${q}: 否定的傷不可拿去搜尋`);
+  assert.ok(a.warnings.length,`${q}: 要說明略過了什麼`);
+}
+assert.deepStrictEqual(C.analyzeQuery("右膝沒有骨折但有韌帶扭傷").queries,["右膝韌帶扭傷"]);
+for(const q of ["術後出血","深頸部感染","燒炭","自殘","胃穿孔","軟骨斷裂","舊骨折 2 個月","術後出血3天","急性下肢缺血3天","自殘；右手腕割傷","左距骨骨軟骨損傷","燒炭中毒","osteochondral lesion of talus"]) assert.ok(C.analyzeQuery(q).warnings.length,`${q}: 要提醒補什麼`);
+// 骨折癒合狀態只決定第 7 碼
+for(const [q,ch] of [["左脛骨骨折不癒合","K"],["左脛骨骨折無癒合","K"],["左脛骨骨折癒合不良","P"],["左脛骨骨折延遲癒合","G"],["左脛骨骨折","A"]]){
+  const e=DB.entries.find(x=>x.c==="S82.202"); assert.strictEqual(C.encounterChoice(e,q).value,ch,q);
+}

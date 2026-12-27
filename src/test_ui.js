@@ -308,3 +308,24 @@ test('a search fired mid-build (keyboard suggestion) uses the full index and ful
   assert.ok(context.__at<1500,'前提：索引只建了一部分');
   assert.ok(seen.length&&seen.every(n=>n===1500),`搜尋時索引只有 ${seen} 筆`);
 });
+
+// 2026-12-27 首次載入：資料改存差異、程式排到資料前面
+test('packed data in index.html unpacks in the page to exactly the build data',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const at=html.indexOf('<script type="application/json" id="icdData">'), from=html.indexOf('>',at)+1;
+  assert.ok(at>html.indexOf('function startData'),'資料要排在程式後面');
+  const {packed,...rest}=JSON.parse(html.slice(from,html.indexOf('</script>',from)));
+  const start=template.indexOf('function unpackEntries'), context=vm.createContext({});
+  vm.runInContext(template.slice(start,template.indexOf('function startData')),context);
+  context.p=packed;
+  const back=JSON.parse(vm.runInContext('JSON.stringify(unpackEntries(p))',context));
+  assert.deepEqual({...rest,entries:back},data);
+});
+test('before the data arrives nothing is searched, and the zone guard and load-failure notice exist',()=>{
+  const context=vm.createContext({...core,DB:null,SEVENTH:{},document:{getElementById:()=>({})},performance:{now:()=>0},setTimeout:()=>{},clearTimeout});
+  vm.runInContext(ui+'\nvar qel={value:"app"};function markZones(){}search("app");finishIndex();',context);
+  assert.equal(vm.runInContext('IDX.length+":"+indexReady',context),'0:false');
+  assert.match(template,/z\.addEventListener\("click",\(\)=>\{\n  if\(!indexReady\)/);
+  assert.match(template,/addEventListener\("DOMContentLoaded"/);
+  assert.doesNotMatch(template,/earlyClick/);
+});
