@@ -187,7 +187,7 @@ function traumaRule(q){
       q:[site[2]==="periorbital"?"periorbital cellulitis":"cellulitis "+(limb&&!side?"unspecified part limb":site[2]),side].filter(Boolean).join(" ")};
   }
   const oldLigament=LIGAMENT_OLD_RULES.find(([tests])=>tests.every(re=>re.test(q)));
-  if(oldLigament) return {prefixes:oldLigament[1],q:[oldLigament[2],side].filter(Boolean).join(" ")};
+  if(oldLigament) return {prefixes:oldLigament[1],must:oldLigament[3],q:[oldLigament[2],side].filter(Boolean).join(" ")};
   if(CHRONIC_RE.test(q)) return null;
   const finger=(FINGER_NAME.find(([re])=>re.test(q))||[])[1]||"";
   const make=(prefixes,words,must)=>({prefixes,must,q:[words,side].filter(Boolean).join(" ")});

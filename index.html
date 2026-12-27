@@ -652,7 +652,7 @@ const TRAUMA_MAP = {
 const INJURY_NAME = {contusion:/contusion/i, abrasion:/abrasion|unspecified superficial/i,
   puncture:/puncture|penetrating wound/i, bite:/open bite|other superficial bite/i, insect:/insect bite/i, foreign:/(superficial|with|unspecified|other) foreign body|^foreign body/i,
   dislocation:/dislocation|subluxation|nursemaid/i, crush:/crush/i, amputation:/amputation|avulsion of scalp/i};
-const CHRONIC_RE = /舊傷|疤|後遺|異物感|放射|習慣性|復發|先天|人工|radiation|recurrent|陳舊|慢性|自發|病理|存留|滯留|\bold\b|chronic|spontaneous|pathologic|retained/i;
+const CHRONIC_RE = /舊傷|疤|後遺|異物感|放射|習慣性|復發|先天|人工|radiation|recurrent|陳舊|慢性|自發|病理|存留|滯留|(?<!\by(?:ea)?rs?[- ]|y\/)\bold\b|chronic|spontaneous|pathologic|retained/i;
 const TRAUMATIC_RE = /(?<![非無])(外傷|創傷)|(?<!non[-\s]?)\btraumatic\b/i;
 const TENDON_CUT_RE = /斷裂|斷掉|撕裂|裂傷|割傷|切割|損傷|受傷|lacerat|ruptur|\btear\b|injur|\bcut\b/i;
 const NERVE_INJ_RE = /損傷|斷裂|受傷|割傷|切斷|injur|lacerat/i;
@@ -685,9 +685,10 @@ const TRAUMA_LAY = [
   [/^(?:(?:機車|汽車|腳踏車|自行車|騎車)?(?:車禍|跌倒|摔倒|自摔)|高處墜落|墜落)後?[\s,，]*(?=(?:sdh|sah|edh|ich)\b|硬腦?膜|蜘?蛛|(?:大|小)?腦(?:內|實質)?出血)/i, "外傷性"],
   [/外傷性\s*(sdh|sah|edh|ich)\b/gi, (m,x)=>({sdh:"外傷性硬膜下出血",sah:"外傷性蜘蛛膜下出血",edh:"外傷性硬膜外出血",ich:"外傷性腦出血"})[x.toLowerCase()]],
   [/\bt(sdh|sah|ich)\b/gi, "traumatic $1"],
-  [/(?<!三角(?:纖維)?軟)骨(?:骨裂|斷裂|斷掉|斷了|裂開|裂掉|裂)(?!露|傷|畸)/g, "骨骨折"],
+  [/(?<!(?<!骨)軟)骨(?:骨裂|斷裂|斷掉|斷了|裂開|裂掉|裂)(?!露|傷|畸)/g, "骨骨折"],
   [/(?:腳跟|腳後跟|後腳跟)骨?(?=骨折)/g, "跟骨"],
   [/膝蓋骨/g, "髕骨"],
+  [/半月狀?軟骨/g, "半月板"],
   [/後腦杓/g, "後腦勺"],
   [/([左右])側?臉(?:部|頰)?(?=.*(擦|挫|瘀))/g, "臉部"],
   [/第\s*[二2]\s*(?:手)?指(?!骨(?!折)|間)/g, "食指"],[/第\s*[三3]\s*(?:手)?指(?!骨(?!折)|間)/g, "中指"],
@@ -709,7 +710,7 @@ const BICEPS_TENDON_RE = /^(?!.*(自發|非外傷|spontaneous|股二頭|femoris)
 const SHOULDER_TENDON_RE = /^(?!.*(自發|非外傷|spontaneous)).*(肩(?!胛).*肌腱|肌腱.*肩(?!胛)|shoulder.*tendon|tendon.*shoulder)/i;
 // 官方索引 Injury, muscle（tendon）各部位：斷裂／拉傷＝Strain（第 5 碼 1）、割傷＝2、只寫損傷＝0；寫明自發性才走 M66
 const TENDON_SITE = [
-  [/股二頭|大腿後(側)?(肌|肌群)|膕(旁|繩|腱)肌|半[腱膜]肌|hamstring|biceps femoris|semi(tendin|membran)osus/i, "S76.3", "posterior group thigh"],
+  [/股二頭|大?腿後(側)?(肌|肌群)|膕(旁|繩|腱)肌|半[腱膜]肌|hamstring|biceps femoris|semi(tendin|membran)osus/i, "S76.3", "posterior group thigh"],
   [/股四頭|髕(骨)?(肌)?腱|髕(骨)?韌帶|quadriceps|patellar? (tendon|ligament)/i, "S76.1", "quadriceps"],
   [/內收(大|長|短)?肌|adductor/i, "S76.2", "adductor thigh"],
   [/臀[大中小]?肌|((臀|髖)(?=.*(肌腱|tendon)))|gluteus|gluteal (muscle|tendon)|\bhip (?=.*tendon)/i, "S76.0", "hip"],
@@ -740,8 +741,8 @@ const TENDON_SITE_RULES = TENDON_SITE.flatMap(([re,base,words])=>[
 const LIGAMENT_SITE = [
   [/(?<!後)前十字|\bacl\b|anterior cruciate/i, "S83.51", "anterior cruciate ligament knee", "", "", "M23.61"],
   [/後十字|\bpcl\b|posterior cruciate/i, "S83.52", "posterior cruciate ligament knee", "", "", "M23.62"],
-  [/^(?!.*(髕|patell))(?=.*(膝|knee)).*(內側|\bmedial)/i, "S83.41", "medial collateral ligament knee", "", "", "M23.63"],
-  [/^(?!.*(髕|patell))(?=.*(膝|knee)).*(外側|\blateral)/i, "S83.42", "lateral collateral ligament knee", "", "", "M23.64"],
+  [/^(?!.*(髕|patell|肘|elbow|拇|thumb))(?=.*(膝|knee|\bmcl\b)).*(內側|\bmedial|\bmcl\b)/i, "S83.41", "medial collateral ligament knee", "", "", "M23.63"],
+  [/^(?!.*(髕|patell|肘|elbow|拇|thumb))(?=.*(膝|knee|\blcl\b)).*(外側|\blateral|\blcl\b)/i, "S83.42", "lateral collateral ligament knee", "", "", "M23.64"],
   [/^(?=.*(膝|knee)).*(側韌帶|側副|collateral)/i, "S83.40", "unspecified collateral ligament knee", "", "", "M23.60"],
   [/十字韌帶|cruciate/i, "S83.50", "unspecified cruciate ligament knee", "", "", "M23.60"],
   [/膝|knee/i, "S83.9", "unspecified site knee", "", "", "M23.60"],
@@ -752,13 +753,13 @@ const LIGAMENT_SITE = [
   [/踝|ankle/i, "S93.40", "unspecified ligament ankle", "", "", "M24.27"],
   [/趾|\btoes?\b/i, "S93.50", "unspecified toe", "", "", "M24.27"],
   [/lisfranc|蹠跗|跗蹠|tarsometatarsal/i, "S93.62", "tarsometatarsal ligament foot", "", "", "M24.27"],
-  [/足|腳|\bfoot\b/i, "S93.60", "unspecified foot", "", "", "M24.27"],
+  [/足|腳|蹠|\bfoot\b/i, "S93.60", "unspecified foot", "", "", "M24.27"],
   [/^(?=.*(肘|elbow)).*(外側|橈側|\blateral|\bradial)/i, "S53.43", "radial collateral ligament elbow", "S53.2", "radial collateral ligament", "M24.22"],
   [/^(?=.*(肘|elbow)).*(內側|尺側|\bmedial|\bulnar|\bucl\b)/i, "S53.44", "ulnar collateral ligament elbow", "S53.3", "ulnar collateral ligament", "M24.22"],
-  [/肘|elbow/i, "S53.40", "unspecified elbow", "", "", "M24.22"],
+  [/肘|elbow|環狀韌帶|annular ligament/i, "S53.40", "unspecified elbow", "", "", "M24.22"],
   // TFCC 官方索引沒有列；Kiwi 2026-12-26 定案用「腕部其他特定扭傷」
   [/\btfcc\b|triangular fibro-?cartilage|三角(纖維)?軟骨/i, "S63.59", "other specified wrist", "", "", ""],
-  [/腕|wrist/i, "S63.50", "unspecified wrist", "S63.30", "unspecified ligament wrist", "M24.23"],
+  [/腕|舟月|月三角|wrist|scapholunate|lunotriquetral/i, "S63.50", "unspecified wrist", "S63.30", "unspecified ligament wrist", "M24.23"],
   [/^(?=.*(拇指|thumb)).*(尺側|\bulnar|\bucl\b)/i, "S63.64", "metacarpophalangeal joint thumb", "", "", "M24.24"],
   [/拇指|thumb/i, "S63.60", "unspecified thumb", "", "", "M24.24"],
   [/指|finger/i, "S63.61", "FINGER", "S63.40", "unspecified ligament FINGER", "M24.24"],
@@ -775,13 +776,45 @@ const LIGAMENT_SITE = [
   [/腰|下背|lumbar/i, "S33.5", "ligaments lumbar spine", "", "", "M24.28"],
   [/骨盆|pelvi[cs]/i, "S33.8", "other parts lumbar spine pelvis", "", "", ""],
   [/下巴|下[頷顎]|顳顎|\bjaw\b|temporomandibular/i, "S03.4", "jaw", "", "", ""],
+  [/^(?!.*(橈|尺|radial|ulnar)).*(側副?韌帶|collateral)/i, "S83.40", "unspecified collateral ligament knee", "", "", "M23.60"],   // 沒講部位的側韌帶多指膝
+  [/^(?!.*(牙|齒|periodont|髕|patell|半月|menisc|脊|spin))/i, "T14.8", "other injury unspecified body region", "", "", ""],       // 官方沒有的部位：不亂給手腕或腰椎
 ];
-const LIGAMENT_RE = /^(?=.*(韌帶|ligament|syndesmo|\b(atfl|cfl|ucl|tfcc)\b|triangular fibro-?cartilage|三角(纖維)?軟骨|high[- ]ankle (sprain|strain|injur)|高位?[腳足]?踝(關節|部)?(扭|拉傷|損傷|受傷)))(?!.*(自發|退化|degenerat|非外傷|spontaneous|骨折|fracture|脫臼|disloc|動脈|靜脈|血管|神經|arter|vein|venous|vessel|nerve|產|子宮|闊韌帶|圓韌帶|\b(broad|round) ligament|uter|obstet|deliver|partum))/i;
-const LIGAMENT_OLD_RE = /陳舊|舊|慢性|\bold\b|chronic/i;
+const LIGAMENT_RE = /^(?=.*(韌帶|ligament|syndesmo|\b(atfl|cfl|ucl|acl|pcl|mcl|lcl|tfcc)\b|triangular fibro-?cartilage|三角(纖維)?軟骨|high[- ]ankle (sprain|strain|injur)|高位?[腳足]?踝(關節|部)?(扭|拉傷|損傷|受傷)))(?!.*(自發|退化|degenerat|非外傷|spontaneous|骨折|fracture|脫臼|disloc|動脈|靜脈|血管|(?<!(?:合併|伴).{0,6})神經|arter|vein|venous|vessel|nerve|產|子宮|闊韌帶|圓韌帶|\b(broad|round) ligament|uter|obstet|deliver|partum))/i;
+const LIGAMENT_OLD_RE = /陳舊|舊|慢性|(?<!\by(?:ea)?rs?[- ]|y\/)\bold\b|chronic/i;   // 「60 year old」是年齡
 const LIGAMENT_CUT_RE = /斷|破裂|完全撕裂|ruptur|complete tear/i;
 const LIGAMENT_INJ_RE = /斷|裂|割|切(傷|斷|到)|拉傷|扭|損傷|受傷|\btear\b|\btorn\b|ruptur|sprain|strain|injur|lacerat|\bcut\b/i;
-const LIGAMENT_OLD_RULES = LIGAMENT_SITE.filter(row=>row[5]).map(([re,,words,,,old])=>
-  [[LIGAMENT_RE, re, LIGAMENT_INJ_RE, LIGAMENT_OLD_RE], [old], (old.startsWith("M23")?"other spontaneous disruption ":"disorder ")+words]);
+// 軟骨：官方索引 Tear, cartilage, knee S83.3-（old → Derangement, meniscus, old tear）；肋軟骨、喉氣管軟骨見 TRAUMA_RULES
+const LIGAMENT_OLD_INJ_RE = new RegExp(LIGAMENT_INJ_RE.source+"|舊傷","i"), WEAR_RE = /退化|磨損|degenerat/i;
+const MENISCUS_RE = /^(?=.*(半月板|menisc))(?!.*(骨折|fracture|囊腫|cyst|先天|盤狀|discoid|韌帶|ligament|\b[ap]cl\b|術後|切除))/i;
+const MENISCUS_SIDE = [[/內側|\bmedial/i,"medial meniscus"],[/外側|\blateral/i,"lateral meniscus"],[/./,"meniscus"]];
+// 其他關節的軟骨：官方索引 Tear, cartilage → Sprain, by site；舊傷、磨損 → Derangement, joint, articular cartilage M24.1-
+const JOINT_CARTILAGE_RE = /^(?=.*(軟骨|cartilage))(?!.*(肋|cost|rib|鼻|nas|耳|\bear\b|喉|甲狀|環狀|氣管|laryn|thyroid|cricoid|trache|半月|menisc|膝|knee|髕|patell|三角|tfcc|triangular|骨折|fracture|瘤|炎|軟化|malaci|(?<!距)骨軟骨|osteochond|韌帶|ligament|脫臼|disloc))/i;
+const JOINT_CARTILAGE = [
+  [/踝|距骨|ankle|talus|talar/i, "S93.40", "unspecified ligament ankle", "M24.17", "ankle"],
+  [/髖|\bhip\b/i, "S73.10", "unspecified hip", "M24.15", "hip"],
+  [/肩|shoulder/i, "S43.40", "unspecified shoulder joint", "M24.11", "shoulder"],
+  [/肘|elbow/i, "S53.40", "unspecified elbow", "M24.12", "elbow"],
+  [/腕|舟月|月三角|wrist|scapholunate|lunotriquetral/i, "S63.50", "unspecified wrist", "M24.13", "wrist"],
+];
+const LABRUM_RE = /^(?=.*(盂唇|臼唇|關節唇|\blabr(al|um)\b|\bslap (tear|lesion|injur)|bankart))(?!.*(骨折|fracture|bony|骨性|術後|修補|repair))/i;
+const KNEE_CARTILAGE_RE = /^(?=.*(膝|knee))(?=.*(軟骨|cartilage))(?!.*(半月|menisc|髕|patell|韌帶|ligament|骨折|fracture|軟化|malaci|炎))/i;
+const COSTAL_CARTILAGE_RE = /^(?!.*(肋骨|\bribs? fracture)).*(肋軟骨|costal cartilage|rib cartilage|costochondral)/i;
+const LARYNX_CARTILAGE_RE = /(甲狀|環狀|喉|氣管)軟骨|(thyroid|cricoid|laryngeal|tracheal) cartilage/i;
+const TFCC_RE = /\btfcc\b|triangular fibro-?cartilage|三角(纖維)?軟骨/i;
+const LIGAMENT_OLD_RULES = [
+  // 陳舊／退化的 TFCC＝腕部關節軟骨疾患（官方索引 Tear, articular cartilage, old → Derangement, joint, articular cartilage, wrist）
+  [[TFCC_RE, /^(?!.*(骨折|fracture|脫臼|disloc))/i, /陳舊|舊|慢性|(?<!\by(?:ea)?rs?[- ]|y\/)\bold\b|chronic|退化|磨損|degenerat/i], ["M24.13"], "other articular cartilage disorders wrist"],
+  // 官方索引 Derangement, meniscus：due to old tear M23.2-；退化性 M23.3-（M23.3 包含 degenerate meniscus）
+  ...MENISCUS_SIDE.flatMap(([re,m])=>[
+    [[MENISCUS_RE, re, WEAR_RE], ["M23.30"], "other meniscus derangements unspecified "+m, new RegExp("unspecified "+m,"i")],
+    [[MENISCUS_RE, re, LIGAMENT_OLD_INJ_RE, LIGAMENT_OLD_RE], ["M23.20"], "derangement unspecified "+m+" old tear injury", new RegExp("unspecified "+m,"i")],
+  ]),
+  ...JOINT_CARTILAGE.flatMap(([re,,,old,w])=>[LIGAMENT_OLD_RE,WEAR_RE].map(o=>[[JOINT_CARTILAGE_RE, re, o], [old], "other articular cartilage disorders "+w])),
+  [[KNEE_CARTILAGE_RE, WEAR_RE], ["M23.9"], "unspecified internal derangement knee"],
+  [[KNEE_CARTILAGE_RE, LIGAMENT_INJ_RE, LIGAMENT_OLD_RE], ["M23.20","M23.9"], "derangement unspecified meniscus old tear injury"],
+  ...LIGAMENT_SITE.filter(row=>row[5]).map(([re,,words,,,old])=>
+    [[LIGAMENT_RE, re, LIGAMENT_OLD_INJ_RE, LIGAMENT_OLD_RE], [old], (old.startsWith("M23")?"other spontaneous disruption ":"disorder ")+words]),
+];
 const LIGAMENT_SITE_RULES = LIGAMENT_SITE.flatMap(([re,sprain,sprainWords,rupture,ruptureWords])=>[
   rupture&&[[LIGAMENT_RE, re, LIGAMENT_CUT_RE], [rupture,sprain], "traumatic rupture "+ruptureWords],
   [[LIGAMENT_RE, re, LIGAMENT_INJ_RE], [sprain,rupture].filter(Boolean), "sprain "+sprainWords],
@@ -848,8 +881,38 @@ const TRAUMA_RULES = [
   [[/(?<!後)前十字韌帶|\bacl\b/i, KNEE_LIG_RE], ["S83.51"], "sprain anterior cruciate ligament knee"],
   [[/後十字韌帶|\bpcl\b/i, KNEE_LIG_RE], ["S83.52"], "sprain posterior cruciate ligament knee"],
   [[GAMEKEEPER_RE], ["S63.64"], "sprain metacarpophalangeal joint thumb"],
+  // 官方索引 Tear, meniscus S83.20-；bucket-handle、medial、lateral 各有碼
+  [[MENISCUS_RE, /桶柄|bucket/i, /內側|\bmedial/i], ["S83.21"], "bucket-handle tear medial meniscus current knee"],
+  [[MENISCUS_RE, /桶柄|bucket/i, /外側|\blateral/i], ["S83.25"], "bucket-handle tear lateral meniscus current knee"],
+  [[MENISCUS_RE, /桶柄|bucket/i], ["S83.20"], "bucket-handle tear unspecified meniscus current knee", /bucket/i],
+  [[MENISCUS_RE, LIGAMENT_INJ_RE, /內側|\bmedial/i], ["S83.24"], "other tear medial meniscus current knee"],
+  [[MENISCUS_RE, LIGAMENT_INJ_RE, /外側|\blateral/i], ["S83.28"], "other tear lateral meniscus current knee"],
+  [[MENISCUS_RE, LIGAMENT_INJ_RE], ["S83.20"], "unspecified tear unspecified meniscus current knee"],
+  // 盂唇：上盂唇(SLAP) S43.43-；其餘官方索引沒有列，用 other sprain
+  [[LABRUM_RE, /髖|臼唇|\bhip\b|acetab/i], ["S73.19"], "other sprain hip"],
+  [[LABRUM_RE, /\bslap\b|上(方)?(關節)?盂唇|superior/i], ["S43.43"], "superior glenoid labrum lesion shoulder"],
+  [[LABRUM_RE], ["S43.49"], "other sprain shoulder joint"],
+  // 大腿、小腿沒有韌帶扭傷碼，官方索引 Injury, muscle … strain
+  [[LIGAMENT_RE, /大腿/, LIGAMENT_INJ_RE], ["S76.91"], "strain unspecified muscle thigh level"],
+  [[LIGAMENT_RE, /小腿/, LIGAMENT_INJ_RE], ["S86.91"], "strain unspecified muscle lower leg level"],
   ...LIGAMENT_SITE_RULES,
-  [[/踝/, /扭傷/], ["S93.4"], "sprain unspecified ligament ankle"],
+  [[TFCC_RE, /^(?!.*(骨折|fracture|脫臼|disloc|術後|repair))/i], ["S63.59"], "sprain other specified wrist"],
+  ...JOINT_CARTILAGE.map(([re,sprain,w,old,oldWords])=>[[JOINT_CARTILAGE_RE, re, LIGAMENT_INJ_RE], [sprain], "sprain "+w]),
+  // 官方索引 Laceration, ear S01.31-
+  [[/耳(朵|廓)?軟骨|(ear|auricular) cartilage/i, /斷|裂|骨折|外露|露出|fracture|\btear\b|lacerat|expos/i], ["S01.31"], "laceration without foreign body ear"],
+  [[/髕骨|patell/i, /脫位|脫臼|disloc/i, /^(?!.*(半脫|sublux|人工|prosthe))/i], ["S83.00"], "unspecified dislocation patella", /unspecified dislocation/i],
+  [[KNEE_CARTILAGE_RE, LIGAMENT_INJ_RE], ["S83.3"], "tear articular cartilage knee current"],
+  // 官方索引 Fracture, costochondral cartilage S23.41；Dislocation, costochondral S23.29；Injury, costochondral S29.9；Costochondritis M94.0
+  [[COSTAL_CARTILAGE_RE, /炎|chondritis/i], ["M94.0"], "chondrocostal junction syndrome tietze"],
+  [[COSTAL_CARTILAGE_RE, /脫臼|脫位|脫離|分離|disloc|separat/i], ["S23.29"], "dislocation other parts thorax"],
+  [[COSTAL_CARTILAGE_RE, /骨折|斷|裂|fracture|\btear\b|\btorn\b|ruptur/i], ["S23.41","S22.3"], "sprain ribs"],
+  [[COSTAL_CARTILAGE_RE, /損傷|受傷|injur/i], ["S29.9","S23.41"], "unspecified injury thorax"],
+  [[COSTAL_CARTILAGE_RE, /挫|瘀|contus|bruis/i], ["S20.21"], "contusion front wall thorax"],
+  // 官方索引 Fracture, nose (bone) (septum) S02.2
+  [[/鼻(中隔)?軟骨|鼻中隔|nasal (cartilage|septum|septal)/i, /骨折|斷|fracture/i], ["S02.2"], "fracture nasal bones"],
+  // 官方索引 Fracture, thyroid／cricoid／trachea (cartilage)、larynx S12.8
+  [[LARYNX_CARTILAGE_RE, /骨折|斷|裂|fracture|ruptur/i], ["S12.8"], "fracture other parts neck"],
+  [[/踝|\bankle\b/i, /扭傷|\bsprain/i], ["S93.4"], "sprain unspecified ligament ankle"],
   [[/^(?!.*(髕|patell)).*(膝|knee)/i, /脫臼|disloc/i, /韌帶|ligament/i], ["S83.1"], "unspecified dislocation knee"],
   [[/橈神經|radial nerve/i, NERVE_INJ_RE], ["S44.2","S54.2","S64.2"], "injury radial nerve"],
   [[/大腿/, /拉傷/], ["S76"], "strain unspecified muscle thigh", /strain/i],
@@ -1226,7 +1289,7 @@ function spineRows(){
   return out.join("\n");
 }
 const COMMON_DX_TEXT = `
-R50.9|fever|發燒|發燒待查;fuo;fever of unknown origin
+R50.9|fever|發燒|發燒待查;fuo;fever of unknown origin;不明熱;兒童發燒;小孩發燒
 R51.9|headache|頭痛|
 R42|dizziness|頭暈|
 R07.9|chest pain|胸痛|
@@ -1278,7 +1341,7 @@ K92.0|hematemesis|吐血|
 I85.01,I85.11|esophageal varices bleeding|食道靜脈瘤出血|食道靜脈曲張出血;ev bleeding;bleeding esophageal varices;esophageal variceal bleeding
 K56.609,K56.7|small bowel obstruction|小腸阻塞|sbo;intestinal obstruction;bowel obstruction
 K56.7|ileus|腸阻塞|
-K56.41|fecal impaction|糞便嵌塞|
+K56.41|fecal impaction|糞便嵌塞|宿便;stool impaction
 K55.059,K55.9|mesenteric ischemia|腸缺血|缺血性腸病變;ischemic bowel;腸繫膜缺血
 K57.92|diverticulitis|憩室炎|
 K85.90|acute pancreatitis|急性胰臟炎|胰臟炎;胰腺炎;pancreatitis
@@ -1307,13 +1370,13 @@ K21.9|gastroesophageal reflux disease|胃食道逆流|gerd
 K46.9|hernia|疝氣|
 K40.90|inguinal hernia|腹股溝疝氣|
 K46.0,K40.30|incarcerated hernia|嵌頓性疝氣|箝閉性疝氣;疝氣嵌頓
-K64.9|hemorrhoid|痔瘡|hemorrhoids
+K64.9|hemorrhoid|痔瘡|hemorrhoids;痔瘡出血;bleeding hemorrhoids
 K64.5|thrombosed hemorrhoid|血栓性外痔|血栓性痔瘡;thrombosed external hemorrhoid
 K60.2|anal fissure|肛裂|
 K61.0|perianal abscess|肛門膿瘍|肛門周圍膿瘍
 T18.5|rectal foreign body|肛門異物|直腸異物
 T18.108|esophageal foreign body|食道異物|
-T18.9|foreign body ingestion|吞異物|吞入異物;吞食異物;誤吞異物
+T18.9|foreign body ingestion|吞異物|吞入異物;吞食異物;誤吞異物;硬幣誤吞;誤吞硬幣;吞到硬幣;電池誤吞;誤吞電池;假牙誤吞;誤吞假牙;swallowed foreign body
 T17.228|fish bone in throat|魚刺|魚刺鯁喉;喉嚨魚刺;fish bone
 I21.9|acute myocardial infarction|急性心肌梗塞|心肌梗塞;ami
 I21.3|STEMI|ST 段上升型心肌梗塞|
@@ -1365,7 +1428,7 @@ T78.40,L27.0,Z88.9|drug allergy|藥物過敏|
 T88.7|adverse drug reaction|藥物副作用|藥物不良反應;drug side effect
 L50.9|urticaria|蕁麻疹|
 T78.3|angioedema|血管性水腫|
-J18.9|pneumonia|肺炎|
+J18.9|pneumonia|肺炎|社區型肺炎;社區性肺炎;community-acquired pneumonia
 J69.0|aspiration pneumonia|吸入性肺炎|
 J85.2|lung abscess|肺膿瘍|
 *J86.9|empyema|膿胸|
@@ -1397,7 +1460,7 @@ J10.1|influenza B|B 型流感|b型流感;b流;flu b;influenza type b
 U07.1|COVID-19|新冠肺炎|新冠
 J02.9|acute pharyngitis|急性咽炎|咽炎;pharyngitis
 R07.0|sore throat|喉嚨痛|
-J03.90|tonsillitis|扁桃腺炎|acute tonsillitis;急性扁桃腺炎
+J03.90|tonsillitis|扁桃腺炎|acute tonsillitis;急性扁桃腺炎;急性扁桃體炎;化膿性扁桃腺炎
 *J36|peritonsillar abscess|扁桃腺周圍膿瘍|
 J01.90,J32.9|acute sinusitis|急性鼻竇炎|鼻竇炎;sinusitis
 R49.0|hoarseness|聲音沙啞|沙啞;失聲
@@ -1415,7 +1478,7 @@ R42|vertigo|眩暈|
 H81.10|benign paroxysmal positional vertigo|耳石脫落|bppv
 H81.01/H81.02/H81.09/H81.03|Meniere disease|梅尼爾氏症|meniere;meniere's disease;梅尼爾
 K08.89|toothache|牙痛|
-K04.7|dental abscess|牙齒膿瘍|牙膿瘍;tooth abscess
+K04.7|dental abscess|牙齒膿瘍|牙膿瘍;tooth abscess;齒槽膿瘍
 K12.1,K12.0|oral ulcer|口腔潰瘍|嘴破;嘴巴破;mouth ulcer
 *R22.0|facial swelling|臉腫|臉部腫脹
 R59.0|neck lymphadenopathy|頸部淋巴結腫大|頸部淋巴腺腫大
@@ -1427,7 +1490,7 @@ H53.2|diplopia|複視|
 H40.211/H40.212/H40.219/H40.213|acute angle-closure glaucoma|急性青光眼|急性隅角閉鎖性青光眼;aacg
 H33.21/H33.22/H33.20/H33.23|retinal detachment|視網膜剝離|
 H11.31/H11.32/H11.30/H11.33|subconjunctival hemorrhage|結膜下出血|
-I63.9|stroke|中風|cva;ischemic stroke
+I63.9|stroke|中風|cva;ischemic stroke;腦中風;急性腦中風;缺血性腦中風;急性缺血性腦中風;缺血性中風;急性缺血性中風;急性中風;acute ischemic stroke
 I61.9|intracerebral hemorrhage|腦出血|ich;出血性中風
 G45.9|transient ischemic attack|小中風|tia
 I60.9|subarachnoid hemorrhage|蛛網膜下腔出血|sah;蜘蛛膜下出血
@@ -1443,7 +1506,7 @@ G61.0|Guillain-Barre syndrome|格林巴利症候群|gbs;guillain barre syndrome
 R47.81|slurred speech|口齒不清|講話不清楚;說話不清楚;大舌頭
 R26.81|unsteady gait|走路不穩|步態不穩
 R25.1|tremor|手抖|顫抖
-*R53.1,G81.90|limb weakness|肢體無力|四肢無力
+*R53.1,G81.90|limb weakness|肢體無力|四肢無力;單側無力;單側肢體無力;無力;weakness
 G20|Parkinson disease|巴金森氏症|巴金森;帕金森;帕金森氏症;parkinson's disease;parkinsonism
 F03.90|dementia|失智症|失智
 D49.6|brain tumor|腦腫瘤|腦瘤
@@ -1452,7 +1515,7 @@ F41.9|anxiety|焦慮|
 F41.0|panic attack|恐慌發作|恐慌症;panic disorder
 F32.A|depression|憂鬱症|憂鬱
 F31.9|bipolar disorder|躁鬱症|
-F20.9|schizophrenia|思覺失調|思覺失調症
+F20.9|schizophrenia|思覺失調|思覺失調症;精神分裂症
 G47.00|insomnia|失眠|
 R45.851|suicidal ideation|自殺意念|想自殺
 T14.91|suicide attempt|自殺企圖|自殺未遂
@@ -1480,7 +1543,7 @@ Z99.2,N18.6|hemodialysis status|洗腎|血液透析;hemodialysis;洗腎病人
 N19,N18.6|uremia|尿毒症|
 *N44.00|testicular torsion|睪丸扭轉|
 *N45.1|epididymitis|副睪炎|
-N41.9,N41.0|prostatitis|攝護腺炎|
+N41.9,N41.0|prostatitis|攝護腺炎|前列腺炎
 N40.0|benign prostatic hyperplasia|攝護腺肥大|bph
 *N50.82,N50.89|scrotal pain|陰囊腫痛|陰囊痛
 N48.89|penile swelling|陰莖腫|陰莖腫脹
@@ -1504,11 +1567,11 @@ O20.0|threatened abortion|先兆流產|先兆性流產;迫切流產
 O03.9|spontaneous abortion|流產|自然流產;完全流產;complete abortion
 O03.4|incomplete abortion|不完全流產|不完全性流產
 O21.0|hyperemesis gravidarum|妊娠劇吐|孕吐
-O14.90|preeclampsia|子癲前症|pre-eclampsia;妊娠毒血症;~pe
-O15.9|eclampsia|子癲症|
+O14.90|preeclampsia|子癲前症|pre-eclampsia;妊娠毒血症;~pe;子癇前症
+O15.9|eclampsia|子癲症|子癇;子癇症
 O47.9,O80|threatened labor|待產|
 O60.00|preterm labor|早產|早產陣痛
-O72.1|postpartum hemorrhage|產後出血|pph
+O72.1|postpartum hemorrhage|產後出血|pph;產後大出血
 N61.0|mastitis|乳腺炎|乳房發炎
 E11.9|diabetes mellitus|糖尿病|dm
 E16.2|hypoglycemia|低血糖|
@@ -1535,7 +1598,7 @@ E05.91|thyroid storm|甲狀腺風暴|
 E03.9|hypothyroidism|甲狀腺低下|甲狀腺功能低下
 E27.40|adrenal insufficiency|腎上腺功能不全|
 E46|malnutrition|營養不良|
-D64.9|anemia|貧血|貧血需輸血
+D64.9|anemia|貧血|貧血需輸血;貧血輸血
 D69.6|thrombocytopenia|血小板低下|
 D72.819|leukopenia|白血球低下|
 D70.9,R50.81|neutropenic fever|嗜中性球低下發燒|白血球低下合併發燒;febrile neutropenia;白血球低下發燒
@@ -1567,9 +1630,9 @@ B05.9|measles|麻疹|
 A90|dengue fever|登革熱|
 B34.1|enterovirus infection|腸病毒|腸病毒感染
 B08.4|hand foot mouth disease|手足口病|hfmd
-B08.20|roseola infantum|玫瑰疹|嬰兒玫瑰疹
+B08.20|roseola infantum|玫瑰疹|嬰兒玫瑰疹;幼兒急疹;exanthem subitum;roseola
 A38.9|scarlet fever|猩紅熱|
-M30.3|Kawasaki disease|川崎氏症|川崎症
+M30.3|Kawasaki disease|川崎氏症|川崎症;川崎病
 B86|scabies|疥瘡|
 B35.3|tinea pedis|香港腳|足癬
 B35.1|onychomycosis|灰指甲|甲癬
@@ -1578,7 +1641,7 @@ L29.8|itchy ear|耳朵癢|
 L29.9|pruritus|皮膚癢|全身癢;皮膚搔癢
 R21|skin rash|皮膚紅疹|疹子;起疹子;紅疹;rash
 L27.0|drug eruption|藥物疹|drug rash
-L89.90|pressure ulcer|褥瘡|壓瘡;壓傷;bedsore;pressure sore
+L89.90|pressure ulcer|褥瘡|壓瘡;壓傷;bedsore;pressure sore;褥瘡感染
 L89.93|stage 3 pressure ulcer|第三期褥瘡|第三期壓瘡;三期褥瘡;褥瘡第三期
 M10.9|gout|痛風|gouty arthritis;痛風發作;痛風性關節炎;gout attack
 M00.9|septic arthritis|化膿性關節炎|細菌性關節炎;敗血性關節炎
@@ -1586,7 +1649,7 @@ M86.9|osteomyelitis|骨髓炎|
 M54.50|low back pain|下背痛|lbp;腰痛
 M54.9|back pain|背痛|backache
 M54.2|neck pain|頸部痛|脖子痛;頸部疼痛
-M43.6|torticollis|落枕|stiff neck
+M43.6|torticollis|落枕|stiff neck;頸部僵硬;脖子僵硬
 M51.26,M50.20|herniated intervertebral disc|椎間盤突出|腰椎椎間盤突出;hivd
 M50.20|cervical disc herniation|頸椎椎間盤突出|
 M54.31/M54.32/M54.30|sciatica|坐骨神經痛|
@@ -1622,7 +1685,7 @@ S01.512|tongue laceration|舌頭裂傷|舌頭撕裂傷
 S36.09|splenic rupture|脾臟破裂|脾破裂;spleen rupture
 T14.8|laceration|撕裂傷|割傷;切割傷;切傷;刀傷;被刀割傷;被刀割到;玻璃割傷;被玻璃割到;被紙割到
 T14.8|abrasion|擦傷|
-T14.8|contusion|挫傷|擦挫傷;瘀青;瘀血;瘀傷;hematoma;血腫;bruise
+T14.8|contusion|挫傷|擦挫傷;瘀青;瘀血;瘀傷;hematoma;血腫;bruise;皮下血腫
 T07|multiple injuries|多處外傷|多處擦傷;多處挫傷;多處骨折;多重外傷;multiple trauma;multiple contusions;multiple abrasions;multiple fractures;全身多處擦傷;四肢擦傷
 W57|insect bite|蟲咬|蚊蟲咬傷;跳蚤咬;跳蚤咬傷;壁蝨咬;壁蝨咬傷;蜱蟲咬傷;tick bite;flea bite;被蚊子咬
 T63.441|bee sting|蜂螫|被蜜蜂叮;蜜蜂螫傷
@@ -1642,14 +1705,14 @@ T75.1|drowning|溺水|near drowning
 T75.4|electric injury|觸電|電擊傷;electrical injury;electric shock;電到;被電到;electrocution
 T50.901,T50.902,T50.904|drug overdose|藥物過量|od
 T40.601,T40.602,T40.604,T50.901|illicit drug overdose|毒品過量|吸毒過量
-T45.511,T45.512,T45.514|anticoagulant overdose|抗凝血劑過量|warfarin overdose
+T45.511,T45.512,T45.514|anticoagulant overdose|抗凝血劑過量|warfarin overdose;warfarin過量;warfarin poisoning
 T43.621,T43.622,T43.624|amphetamine intoxication|安非他命中毒|安非他命過量
 T40.1X1,T40.1X2,T40.1X4|heroin overdose|海洛因過量|海洛因中毒
 T58.91,T58.92,T58.94|carbon monoxide poisoning|一氧化碳中毒|co intoxication;co poisoning
 T60.0X1,T60.0X2,T60.0X4|organophosphate poisoning|有機磷中毒|organophosphate intoxication
 T60.91,T60.92,T60.94|pesticide poisoning|農藥中毒|
 T60.3X1,T60.3X2,T60.3X4|paraquat poisoning|巴拉刈中毒|paraquat intoxication
-T54.91,T54.92,T54.94|corrosive ingestion|喝漂白水|誤食漂白水;誤食鹽酸;喝鹽酸;誤食清潔劑
+T54.91,T54.92,T54.94|corrosive ingestion|喝漂白水|誤食漂白水;誤食鹽酸;喝鹽酸;誤食清潔劑;漂白水誤食;誤喝漂白水;bleach ingestion
 A05.9|food poisoning|食物中毒|
 T61.771|pufferfish poisoning|河豚中毒|
 S61.511/S61.512/S61.519,X78.9|wrist cutting|割腕|
@@ -1665,7 +1728,7 @@ T85.528,Z46.59|nasogastric tube dislodgement|鼻胃管滑脫|鼻胃管脫落
 T85.598,Z46.59|nasogastric tube obstruction|鼻胃管阻塞|
 Z46.59|nasogastric tube replacement|更換鼻胃管|換鼻胃管
 K94.23|gastrostomy dislodgement|胃造口滑脫|胃造口阻塞;胃造廔滑脫
-J95.03|tracheostomy obstruction|氣切阻塞|氣切管阻塞
+J95.03|tracheostomy obstruction|氣切阻塞|氣切管阻塞;氣切管滑脫;氣切管脫落;氣切滑脫;tracheostomy tube dislodgement
 T82.590,T82.868|AV fistula obstruction|瘻管阻塞|洗腎廔管阻塞;洗腎瘻管阻塞;廔管阻塞
 T82.838|AV fistula bleeding|瘻管出血|洗腎廔管出血;洗腎瘻管出血;廔管出血
 T80.219|catheter-related bloodstream infection|導管相關感染|crbsi
@@ -1673,7 +1736,7 @@ K94.00|colostomy complication|人工肛門併發症|
 T81.49,L08.9|wound infection|傷口感染|
 Z48.00|wound dressing change|傷口換藥|換藥
 Z48.02|suture removal|拆線|remove stitches
-Z23|tetanus vaccination|破傷風預防|破傷風疫苗;打破傷風
+Z23|tetanus vaccination|破傷風預防|破傷風疫苗;打破傷風;破傷風預防注射;打破傷風針;tetanus toxoid;疫苗接種;打疫苗;vaccination
 Z20.3,Z23|rabies exposure|狂犬病暴露|狂犬病預防;狂犬病疫苗;接觸狂犬病動物
 Z76.0|medication refill|拿藥|領藥
 Z02.79|medical certificate|開立診斷書|開診斷書
@@ -1704,7 +1767,7 @@ K08.89,S03.2|loose tooth|牙齒鬆動|牙齒搖動
 S06.9XA,S06.0XA|traumatic brain injury|外傷性腦損傷|創傷性腦損傷;tbi;mild tbi;輕度創傷性腦損傷
 S06.2XA|diffuse axonal injury|瀰漫性軸索損傷|dai
 S06.33A|brain contusion|腦挫傷|cerebral contusion
-S16.1,S13.4|neck strain|頸部拉傷|脖子拉傷;cervical strain
+S16.1,S13.4|neck strain|頸部拉傷|脖子拉傷;cervical strain;頸部肌肉拉傷
 S12.9|cervical spine fracture|頸椎骨折|c-spine fracture;cervical fracture
 S22.009|thoracic spine fracture|胸椎骨折|t-spine fracture;thoracic fracture
 S32.009|lumbar spine fracture|腰椎骨折|l-spine fracture;lumbar fracture
@@ -1715,7 +1778,7 @@ S14.109|cervical spinal cord injury|頸椎脊髓損傷|頸髓損傷;cervical cor
 S14.109,S24.109,S34.109|spinal cord injury|脊髓損傷|sci
 S32.10|sacral fracture|薦椎骨折|sacrum fracture;骶骨骨折
 S30.0|coccyx contusion|尾椎挫傷|sacrum contusion;sacral contusion;薦椎挫傷;屁股著地;跌坐在地
-S39.012,S29.012|back strain|背部拉傷|low back strain;lower back strain;lumbar strain
+S39.012,S29.012|back strain|背部拉傷|low back strain;lower back strain;lumbar strain;背部肌肉拉傷;背肌拉傷
 S33.9|low back sprain|下背扭傷|腰扭傷;腰扭到;lower back sprain;lumbar sprain
 S20.20,S20.219|chest contusion|胸部挫傷|胸口挫傷;胸部鈍傷;胸部鈍挫傷;blunt chest trauma
 S20.211/S20.212/S20.219|rib contusion|肋骨挫傷|chest wall contusion;胸壁挫傷
@@ -1747,13 +1810,16 @@ S52.561/S52.562/S52.569|Barton fracture|Barton 骨折|barton's fracture
 S63.501/S63.502/S63.509|wrist sprain|手腕扭傷|手腕扭到;腕部扭傷
 S61.511/S61.512/S61.519|wrist laceration|手腕撕裂傷|手腕割傷;割腕傷口
 S63.591/S63.592/S63.599|TFCC tear|三角纖維軟骨撕裂|TFCC injury;TFCC撕裂;TFCC損傷;三角纖維軟骨損傷
+M24.131/M24.132/M24.139|chronic TFCC tear|陳舊性三角纖維軟骨損傷|old TFCC tear;degenerative TFCC tear;陳舊性TFCC損傷;慢性TFCC損傷
+S83.31/S83.32/S83.30|knee cartilage tear|膝蓋軟骨撕裂|knee cartilage injury;膝蓋軟骨損傷;膝蓋軟骨斷裂;膝軟骨損傷
+M94.0|costochondritis|肋軟骨炎|Tietze syndrome;胸肋軟骨炎
 S63.641/S63.642/S63.649|gamekeeper thumb|拇指尺側副韌帶損傷|gamekeeper's thumb;skier's thumb;skier thumb;拇指尺側韌帶損傷
 S63.91/S63.92/S63.90|hand sprain|手部扭傷|手扭到;手扭傷
 S62.001/S62.002/S62.009,S92.251/S92.252/S92.253|scaphoid fracture|舟狀骨骨折|手舟狀骨骨折
 S63.094/S63.095/S63.096|lunate dislocation|月狀骨脫臼|月狀骨脫位;perilunate dislocation
 S62.336/S62.337/S62.338|boxer's fracture|拳擊手骨折|boxer fracture;拳擊手骨折 第五掌骨
 S62.306/S62.307/S62.308|fifth metacarpal fracture|第五掌骨骨折|5th metacarpal fracture
-*S67.10|crushed finger|手指夾傷|手指被夾到;手指被門夾到;手指壓砸傷;手指壓傷;finger crush injury
+*S67.10|crushed finger|手指夾傷|手指被夾到;手指被門夾到;手指壓砸傷;手指壓傷;finger crush injury;門夾到手指;手指被夾;手指夾到;finger caught in door
 *S68.619,S68.629|fingertip amputation|指尖截斷|指尖斷裂
 *S60.10,S90.229|subungual hematoma|指甲下血腫|甲下血腫;指甲瘀血
 *S61.309,S91.209|nail avulsion|指甲脫落|指甲掀起;指甲掉了;手指甲脫落;fingernail avulsion
@@ -1765,7 +1831,7 @@ S72.141/S72.142/S72.143|intertrochanteric fracture|股骨粗隆間骨折|itf;轉
 S72.91/S72.92/S72.90|femur fracture|股骨骨折|femoral fracture;大腿骨折;大腿骨骨折
 S82.141/S82.142/S82.143|tibial plateau fracture|脛骨平台骨折|tibia plateau fracture
 S82.201/S82.202/S82.209,S82.401/S82.402/S82.409|tibia and fibula fracture|脛腓骨骨折|tib-fib fracture;tib fib fracture;tibia fibula fracture
-S82.891/S82.892/S82.899|ankle fracture|腳踝骨折|踝部骨折;踝骨折;踝關節骨折
+S82.891/S82.892/S82.899|ankle fracture|腳踝骨折|足踝骨折;踝部骨折;踝骨折;踝關節骨折
 S82.841/S82.842/S82.843|bimalleolar fracture|雙踝骨折|bimalleolar ankle fracture
 S82.851/S82.852/S82.853|trimalleolar fracture|三踝骨折|trimalleolar ankle fracture
 S83.411/S83.412/S83.419|MCL tear|內側副韌帶斷裂|mcl injury;mcl rupture;內側副韌帶損傷;內側副韌帶撕裂
@@ -1833,6 +1899,190 @@ W10.9|fall from stairs|樓梯跌倒|從樓梯跌落;跌下樓梯
 W01.0|slip and fall|滑倒|踩空滑倒
 W20.8|struck by falling object|被東西砸到|被重物砸到
 W23.0|caught in machine|手被機器夾到|被機器夾到;被門夾到
+K26.5|perforated duodenal ulcer|十二指腸潰瘍穿孔|duodenal ulcer perforation;duodenal ulcer with perforation
+K25.5|perforated gastric ulcer|胃潰瘍穿孔|gastric ulcer perforation;gastric ulcer with perforation;胃穿孔
+K86.1|chronic pancreatitis|慢性胰臟炎|
+K85.20|alcoholic pancreatitis|酒精性胰臟炎|急性酒精性胰臟炎
+K85.10|gallstone pancreatitis|膽石性胰臟炎|膽結石胰臟炎;biliary pancreatitis
+K55.9|ischemic colitis|缺血性腸炎|缺血性大腸炎
+B18.1|hepatitis B carrier|B型肝炎帶原|B肝帶原;B肝帶原者;慢性B型肝炎;chronic hepatitis B
+B18.2|chronic hepatitis C|慢性C型肝炎|C型肝炎帶原;C肝帶原;hepatitis C carrier
+K64.8|internal hemorrhoids|內痔|
+K64.4|external hemorrhoids|外痔|
+J39.0,L02.11|deep neck infection|深頸部感染|深頸感染;咽後膿瘍;咽旁膿瘍;retropharyngeal abscess;parapharyngeal abscess
+I74.4,I74.3,I74.2|acute limb ischemia|急性肢體缺血|肢體急性缺血;急性肢體動脈栓塞
+I74.3|acute lower limb ischemia|急性下肢缺血|下肢急性缺血;下肢動脈栓塞
+I74.2|acute upper limb ischemia|急性上肢缺血|上肢急性缺血;上肢動脈栓塞
+B08.5|herpangina|疱疹性咽峽炎|皰疹性咽峽炎
+I61.3|pontine hemorrhage|橋腦出血|腦幹出血;brainstem hemorrhage;brain stem hemorrhage
+G44.009|cluster headache|叢集性頭痛|
+G06.0|brain abscess|腦膿瘍|cerebral abscess
+N41.0|acute prostatitis|急性攝護腺炎|急性前列腺炎
+O45.90|placental abruption|胎盤早期剝離|胎盤剝離;abruptio placentae
+O44.00|placenta previa|前置胎盤|
+N83.11/N83.12/N83.10|ruptured corpus luteum cyst|黃體囊腫破裂|黃體破裂;corpus luteum cyst rupture
+F10.231|delirium tremens|震顫性譫妄|酒精戒斷譫妄;alcohol withdrawal delirium
+I87.1|superior vena cava syndrome|上腔靜脈症候群|svc syndrome
+E27.2|adrenal crisis|腎上腺危象|addisonian crisis
+R68.83,R50.9|chills|發冷|畏寒
+R60.1|generalized edema|全身水腫|全身性水腫;anasarca
+R60.9|edema|水腫|
+T82.7|vascular graft infection|人工血管感染|廔管感染;洗腎廔管感染;av graft infection
+T80.219,T80.211,T80.212|port-A infection|port-A感染|人工血管注射座感染;port a infection;porta感染
+T62.0X1|mushroom poisoning|菇類中毒|毒菇中毒;野菇中毒
+H43.391/H43.392/H43.399/H43.393|floaters|飛蚊症|vitreous floaters
+K05.20|gum abscess|牙齦膿腫|牙齦膿瘍;gingival abscess;牙周膿瘍
+K02.9|dental caries|蛀牙|齲齒;tooth decay
+K11.20,B26.9|parotitis|腮腺炎|sialadenitis;唾液腺炎
+B26.9|mumps|流行性腮腺炎|
+Z20.6|HIV exposure|愛滋暴露|hiv暴露
+Z00.00|general checkup|健康檢查|體檢;physical checkup
+M65.4|de Quervain tenosynovitis|媽媽手|狄奎凡氏症;de quervain disease;de quervain
+M71.9|bursitis|滑囊炎|
+R47.01|aphasia|失語症|失語
+R29.810|facial weakness|顏面不對稱|嘴歪;嘴角歪斜;facial droop;facial asymmetry
+G81.91/G81.94/G81.90|hemiplegia|偏癱|半身癱瘓;hemiparesis;半邊癱瘓
+H91.91/H91.92/H91.90/H91.93|hearing loss|聽力下降|聽力喪失;聽力減退;聽力障礙
+R09.89|foreign body sensation in throat|喉嚨異物感|異物感
+M25.571/M25.572/M25.579|ankle pain|腳踝痛|腳踝疼痛;踝關節痛
+M25.531/M25.532/M25.539|wrist pain|手腕痛|手腕疼痛;腕關節痛
+M25.521/M25.522/M25.529|elbow pain|手肘痛|手肘疼痛;肘關節痛
+M79.651/M79.652/M79.659|thigh pain|大腿痛|大腿疼痛;股二頭肌疼痛;大腿後側疼痛
+M79.661/M79.662/M79.669|calf pain|小腿痛|小腿疼痛;lower leg pain
+M79.671/M79.672/M79.673|heel pain|腳跟痛|足跟痛;腳後跟痛;腳底痛;foot pain;腳痛
+R61|night sweats|盜汗|冒冷汗;冷汗;cold sweats;diaphoresis;多汗
+N91.2|amenorrhea|閉經|無月經;月經沒來
+O42.90|premature rupture of membranes|早期破水|破水;prom;提早破水
+O47.00,O60.00|threatened preterm labor|安胎|迫切早產;早產跡象
+J00|acute rhinitis|急性鼻炎|
+R10.83|intestinal colic|腸絞痛|嬰兒腸絞痛;infantile colic;colic
+H65.91/H65.92/H65.90/H65.93|otitis media with effusion|中耳積水|積液性中耳炎;ome
+Q18.1|preauricular sinus|耳前瘻管|耳前瘻管感染;preauricular fistula
+B02.21|Ramsay Hunt syndrome|耳帶狀疱疹|耳帶狀皰疹;ramsay hunt
+H20.9|iritis|虹膜炎|虹彩炎
+K05.6|periodontal disease|牙周病|
+K05.20|pericoronitis|智齒發炎|智齒冠周炎;智齒周圍炎
+K13.0|angular cheilitis|口角炎|
+B37.0|oral thrush|鵝口瘡|口腔念珠菌感染;oral candidiasis;thrush
+A74.9|chlamydia infection|披衣菌感染|
+A63.0|genital warts|尖銳濕疣|菜花;尖圭濕疣;condyloma;condyloma acuminatum
+B20,Z21|AIDS|愛滋病|後天免疫缺乏症候群;hiv disease;hiv感染;hiv infection
+A08.11|norovirus gastroenteritis|諾羅病毒腸胃炎|諾羅病毒;諾羅病毒感染;norovirus
+A08.0|rotavirus gastroenteritis|輪狀病毒腸胃炎|輪狀病毒;輪狀病毒感染;rotavirus
+A04.72|Clostridioides difficile colitis|困難梭狀桿菌腸炎|困難梭狀桿菌;困難梭狀桿菌感染;偽膜性腸炎;cdi;c difficile colitis;pseudomembranous colitis
+A75.3|scrub typhus|恙蟲病|
+B59|pneumocystis pneumonia|肺囊蟲肺炎|肺孢子蟲肺炎;pjp
+J47.9|bronchiectasis|支氣管擴張|支氣管擴張症
+J84.9|interstitial lung disease|間質性肺病|ild
+J98.2|pneumomediastinum|氣縱膈|縱膈氣腫;縱膈腔氣腫
+J98.51|mediastinitis|縱膈腔炎|縱膈炎
+K22.3|esophageal rupture|食道破裂|食道穿孔;boerhaave syndrome;esophageal perforation
+C15.9|esophageal cancer|食道癌|
+C20|rectal cancer|直腸癌|
+C25.9|pancreatic cancer|胰臟癌|胰腺癌
+C53.9|cervical cancer|子宮頸癌|
+C56.1/C56.2/C56.9/C56.3|ovarian cancer|卵巢癌|
+C64.1/C64.2/C64.9|renal cell carcinoma|腎癌|腎細胞癌;rcc;kidney cancer
+C06.9|oral cancer|口腔癌|
+C11.9|nasopharyngeal cancer|鼻咽癌|npc
+C54.1|endometrial cancer|子宮內膜癌|
+C73|thyroid cancer|甲狀腺癌|
+C79.51|bone metastasis|骨轉移|骨頭轉移;bone metastases;bone mets
+C79.31|brain metastasis|腦轉移|brain metastases;brain mets
+C78.7|liver metastasis|肝轉移|liver metastases;liver mets
+C78.01/C78.02/C78.00|lung metastasis|肺轉移|lung metastases;lung mets
+C90.00|multiple myeloma|多發性骨髓瘤|
+K65.1|intra-abdominal abscess|腹內膿瘍|腹腔膿瘍;腹腔內膿瘍;骨盆膿瘍;骨盆腔膿瘍;pelvic abscess
+K35.33|appendiceal abscess|闌尾膿瘍|盲腸膿瘍
+D73.3|splenic abscess|脾膿瘍|脾臟膿瘍
+K66.8|pneumoperitoneum|氣腹|腹腔游離氣體;free air
+K56.2|volvulus|腸扭轉|乙狀結腸扭轉;sigmoid volvulus;盲腸扭轉;cecal volvulus
+K58.9|irritable bowel syndrome|腸躁症|大腸激躁症;ibs
+L05.91,L05.01|pilonidal cyst|藏毛囊腫|藏毛竇
+I60.7|ruptured cerebral aneurysm|腦動脈瘤破裂|顱內動脈瘤破裂;ruptured intracranial aneurysm
+I65.21/I65.22/I65.29/I65.23|carotid stenosis|頸動脈狹窄|頸動脈阻塞;carotid artery stenosis
+I34.0|mitral regurgitation|二尖瓣逆流|二尖瓣閉鎖不全
+I51.81|takotsubo cardiomyopathy|章魚壺心肌症|心碎症候群;takotsubo;stress cardiomyopathy
+I45.6|WPW syndrome|WPW症候群|wpw;沃夫巴金森懷特症候群;wolff-parkinson-white syndrome
+R94.31,I45.81|prolonged QT|QT延長|qtc延長;qt prolongation;long qt
+I95.1|orthostatic hypotension|姿勢性低血壓|直立性低血壓;postural hypotension
+I80.01/I80.02/I80.00/I80.03|superficial thrombophlebitis|表淺性靜脈炎|表淺性血栓靜脈炎;下肢靜脈炎
+M35.00|Sjogren syndrome|乾燥症|修格蘭氏症候群;sjogren
+M33.10|dermatomyositis|皮肌炎|
+F01.50|vascular dementia|血管性失智|血管性失智症
+T85.09|VP shunt obstruction|腦室腹腔引流管阻塞|引流管阻塞;vp shunt阻塞;vp shunt malfunction
+M48.00|spinal stenosis|椎管狹窄|脊椎狹窄
+M48.061,M48.062|lumbar spinal stenosis|腰椎狹窄|腰椎椎管狹窄
+M47.812|cervical spondylosis|頸椎病|頸椎退化
+M81.0|osteoporosis|骨質疏鬆|骨質疏鬆症;骨鬆
+M80.00XA|osteoporotic fracture|骨質疏鬆骨折|骨鬆性骨折;骨質疏鬆性骨折
+M25.70|bone spur|骨刺|osteophyte
+M79.18|myofascial pain|肌筋膜疼痛|肌筋膜炎;肌筋膜疼痛症候群
+E88.09|hypoalbuminemia|低白蛋白血症|低白蛋白;白蛋白過低
+D69.3|immune thrombocytopenic purpura|免疫性血小板低下紫斑症|itp
+M31.19|thrombotic thrombocytopenic purpura|血栓性血小板低下紫斑症|ttp
+D65|disseminated intravascular coagulation|瀰漫性血管內凝血|dic;瀰散性血管內凝血
+E22.2|SIADH|抗利尿激素分泌不當症候群|
+R45.88|nonsuicidal self-harm|自殘|自傷;self harm
+R45.1|agitation|情緒激動|躁動;躁動不安
+T41.291|ketamine poisoning|K他命中毒|k他命過量;ketamine overdose
+T60.4X1|rodenticide poisoning|老鼠藥中毒|誤食老鼠藥;吃老鼠藥
+T46.0X1|digoxin toxicity|毛地黃中毒|digoxin intoxication;digoxin poisoning
+T43.591|lithium poisoning|鋰鹽中毒|鋰中毒;lithium intoxication;lithium toxicity
+T38.3X1,T38.3X2|insulin overdose|胰島素過量|胰島素打太多
+T42.71|antiepileptic overdose|癲癇藥過量|抗癲癇藥過量
+T81.89|non-healing surgical wound|傷口癒合不良|術後傷口癒合不良
+G89.18|postoperative pain|術後疼痛|手術後疼痛
+Z93.3|colostomy status|人工肛門|結腸造口
+T85.71|PD peritonitis|腹膜透析腹膜炎|腹膜透析感染;capd peritonitis
+Z51.5|palliative care|安寧療護|安寧照護;hospice
+Z94.0|kidney transplant status|腎移植|腎移植後;kidney transplant
+Z94.4|liver transplant status|肝移植|肝移植後;liver transplant
+M10.9|acute gout|急性痛風|痛風急性發作;gout flare
+T70.20,T70.29|altitude sickness|高山症|急性高山症;高原反應;acute mountain sickness
+T79.5|crush syndrome|擠壓症候群|壓砸症候群
+S25.02|traumatic aortic rupture|外傷性主動脈破裂|創傷性主動脈破裂
+S37.39|urethral rupture|尿道斷裂|尿道破裂;外傷性尿道斷裂
+S37.30|urethral injury|尿道損傷|尿道受傷
+S39.840|penile fracture|陰莖折斷|陰莖斷裂;陰莖骨折;fracture of penis
+S31.41|hymen laceration|處女膜撕裂|處女膜裂傷
+T81.31|surgical wound dehiscence|術後傷口裂開|手術傷口裂開;wound dehiscence
+T81.40|postoperative infection|術後感染|手術後感染
+T81.49|surgical wound infection|術後傷口感染|手術傷口感染
+M97.9XXA|periprosthetic fracture|假體周圍骨折|人工關節周圍骨折
+Z87.81|old fracture|陳舊性骨折|舊骨折
+S62.511/S62.512/S62.513|gamekeeper fracture|獵場看守人骨折|gamekeeper's fracture
+S53.441/S53.442/S53.449,S63.641/S63.642/S63.649|UCL tear|尺側副韌帶斷裂|ucl injury;尺側副韌帶撕裂
+S43.51/S43.52/S43.50,S43.101/S43.102/S43.109|AC joint injury|肩鎖關節損傷|肩鎖關節受傷;ac joint sprain;肩鎖關節扭傷
+S86.111/S86.112/S86.119|tennis leg|網球腿|
+T14.8|muscle tear|肌肉撕裂|肌肉斷裂;肌肉挫傷;肌肉損傷;muscle contusion
+M24.00|joint loose body|關節游離體|關節內游離體;joint mouse
+M22.41/M22.42/M22.40|chondromalacia patella|髕骨軟骨軟化症|髕骨軟骨軟化;chondromalacia patellae
+M23.91/M23.92/M23.90|knee cartilage degeneration|膝蓋軟骨退化|膝軟骨磨損;膝蓋軟骨磨損
+M24.10|cartilage injury|軟骨損傷|軟骨斷裂;軟骨磨損;軟骨受傷;軟骨撕裂
+D16.9|chondroma|軟骨瘤|
+T55.1X1|detergent ingestion|清潔劑誤食|誤喝清潔劑
+T84.039|prosthetic joint loosening|人工關節鬆脫|
+T84.218|broken internal fixation device|鋼板斷裂|鋼釘斷裂;骨釘斷裂;骨板斷裂;broken plate
+T84.228|loose internal fixation device|鋼板鬆脫|鋼釘鬆脫;骨釘鬆脫;植入物鬆脫;內固定鬆脫
+S76.211/S76.212/S76.219|groin strain|鼠蹊部拉傷|鼠蹊拉傷;腹股溝拉傷;groin pull;pulled groin
+S76.011/S76.012/S76.019|hip strain|臀部拉傷|臀部肌肉拉傷;髖部拉傷;髂腰肌拉傷;iliopsoas strain;hip flexor strain;gluteal strain
+*S29.011|chest muscle strain|胸肌拉傷|胸大肌拉傷;胸大肌斷裂;胸大肌撕裂;胸部拉傷;胸部肌肉拉傷;肋間肌拉傷;pectoralis strain;pectoralis tear;intercostal strain
+*S39.011|abdominal muscle strain|腹肌拉傷|腹直肌拉傷;腹部拉傷;腹部肌肉拉傷
+S46.811/S46.812/S46.819|deltoid strain|三角肌拉傷|三角肌撕裂
+M93.271/M93.272/M93.279|osteochondral lesion of talus|距骨骨軟骨損傷|olt;talar dome lesion;talus osteochondral lesion
+S00.33,J34.89|nasal septal hematoma|鼻中隔血腫|septal hematoma
+H00.013/H00.016/H00.019|hordeolum|麥粒腫|針眼;stye;長針眼
+T58.2X2,T58.92|charcoal burning|燒炭|燒炭中毒
+S53.431/S53.432/S53.439,S53.21/S53.22/S53.20|RCL tear|橈側副韌帶斷裂|橈側副韌帶撕裂;radial collateral ligament tear
+G93.2|increased intracranial pressure|顱內壓升高|iicp;顱內高壓;腦壓升高
+M31.6|temporal arteritis|顳動脈炎|巨細胞動脈炎;giant cell arteritis
+D66|hemophilia|血友病|a型血友病;hemophilia a
+D57.1|sickle cell disease|鐮刀型貧血|鐮刀型紅血球疾病
+T82.119|pacemaker malfunction|節律器故障|心律調節器故障;節律器失靈
+L76.22|postoperative wound bleeding|術後傷口出血|術後出血;手術傷口出血
+E87.5,Z99.2|hyperkalemia on dialysis|高血鉀 洗腎|洗腎 高血鉀;洗腎病人高血鉀
+T78.1|food allergy|食物過敏|食物過敏反應
 `+spineRows();
 const COMMON_DX_KEY = s => canonicalText(s).toLowerCase().replace(/\bfxs?\b/g,"fracture").replace(/\blac\b/g,"laceration")
   .replace(/([a-z0-9])\s+(?=[\u4e00-\u9fff])(?![左右雙兩])/g,"$1").replace(/([\u4e00-\u9fff])\s+(?=(?!(?:left|right|lt|rt|bilateral)$)[a-z0-9])/g,"$1").replace(/\s+/g," ").trim();
@@ -2089,7 +2339,7 @@ function traumaRule(q){
       q:[site[2]==="periorbital"?"periorbital cellulitis":"cellulitis "+(limb&&!side?"unspecified part limb":site[2]),side].filter(Boolean).join(" ")};
   }
   const oldLigament=LIGAMENT_OLD_RULES.find(([tests])=>tests.every(re=>re.test(q)));
-  if(oldLigament) return {prefixes:oldLigament[1],q:[oldLigament[2],side].filter(Boolean).join(" ")};
+  if(oldLigament) return {prefixes:oldLigament[1],must:oldLigament[3],q:[oldLigament[2],side].filter(Boolean).join(" ")};
   if(CHRONIC_RE.test(q)) return null;
   const finger=(FINGER_NAME.find(([re])=>re.test(q))||[])[1]||"";
   const make=(prefixes,words,must)=>({prefixes,must,q:[words,side].filter(Boolean).join(" ")});
@@ -2929,7 +3179,7 @@ document.getElementById("fbClearAll").onclick=()=>{
 };
 
 document.getElementById("meta").textContent=DB.version.split("(")[0];
-const PAGE_UPDATED="2026-12-26";   // build_html.py 自動填：網頁內容有變才換成當天
+const PAGE_UPDATED="2026-12-27";   // build_html.py 自動填：網頁內容有變才換成當天
 document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
 const qel=document.getElementById("q");
 let t;qel.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(indexReady)search(qel.value);},60);});
