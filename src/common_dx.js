@@ -238,6 +238,8 @@ G61.0|Guillain-Barre syndrome|格林巴利症候群|gbs;guillain barre syndrome
 R47.81|slurred speech|口齒不清|講話不清楚;說話不清楚;大舌頭
 R26.81|unsteady gait|走路不穩|步態不穩
 R25.1|tremor|手抖|顫抖
+R53.1|bilateral limb weakness|雙手無力|雙手臂無力;雙上肢無力;雙側上肢無力;雙腳無力;雙腿無力;雙下肢無力;雙側下肢無力;兩手無力;兩腳無力
+*R53.1,I67.89|focal limb weakness|手無力|手臂無力;手部無力;上肢無力;腳無力;腿無力;下肢無力;手腳無力;上下肢無力;hand weakness;arm weakness;leg weakness
 *R53.1,G81.90|limb weakness|肢體無力|四肢無力;單側無力;單側肢體無力;無力;weakness
 G20|Parkinson disease|巴金森氏症|巴金森;帕金森;帕金森氏症;parkinson's disease;parkinsonism
 F03.90|dementia|失智症|失智
@@ -863,7 +865,10 @@ const commonCode = (c,side) => typeof c==="string" ? c : c[side||"U"]||c.U;
 
 /** 整句剛好是常用診斷（可帶左右、可帶「3 天」這類時間）→ 指定碼；不是就回 null。 */
 function commonDxCodes(q){
-  const hit=lookupCommonDx(q);
+  q=q.replace(/有(?=無力)/,"");   // 「右手有無力」＝右手無力
+  let hit=lookupCommonDx(q);
+  // 手腳無力有寫左右才先給腦血管碼；沒寫側別可能是雙側或全身，先給 R53.1
+  if(hit&&hit[1]==="I67.89"&&/[左右]|單側|\b(?:left|right)\b/i.test(q)) hit=["I67.89","R53.1"];
   if(hit||!/疼痛/.test(q)) return hit;
   // 「腹部疼痛」「左腳疼痛」＝「腹痛」「左腳痛」；表裡只列短的寫法
   return lookupCommonDx(q.replace("疼痛","痛"))||lookupCommonDx(q.replace(/部?疼痛/,"痛"));

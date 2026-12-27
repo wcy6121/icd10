@@ -572,6 +572,7 @@ const AMBIGUOUS_PHRASE = [
   [/石膏(太緊|過緊|壓迫)$|^(tight cast|cast too tight)$/i,"以石膏調整計；已有腔室症候群請另查「腔室症候群」，原本的骨折碼也要編。"],
   [/^(造口|人工肛門).*(感染)$|^stoma infection$/,"K94.02 是結腸造口，小腸造口選 K94.12；胃造口 K94.22、氣切口 J95.02。"],
   [/^(毒品過量|吸毒過量|毒品中毒|吸毒中毒)$/,"知道是哪一種請直接查：安非他命、海洛因、K 他命、大麻、古柯鹼。"],
+  [/^(手|手臂|手部|上肢|腳|腿|下肢|手腳|上下肢)無力$|^(hand|arm|leg) weakness$/i,"單側手腳無力以 I67.89（急性腦血管疾病）計，雙側或沒寫左右以 R53.1 計；已確認腦梗塞選 I63.9，原因未明、只寫症狀選 R53.1。"],
   [/^(深頸部?感染|deep neck infection)$/i,"深頸部感染沒有單一官方碼：咽後／咽旁膿瘍 J39.0、頸部皮下膿瘍 L02.11、口底蜂窩組織炎 K12.2，請依部位選。"],
   [/^(急性[上下]?肢體?缺血|[上下]?肢體?急性缺血|acute (upper |lower )?limb ischemia)$/i,"I74.- 用於已確認動脈栓塞或血栓；病因未明時官方索引給 I99.8。"],
   [/^(術後出血|postoperative (bleeding|hemorrhage))$/i,"沒寫出血部位：L76.22 只限皮膚／皮下；消化道 K91.840、泌尿生殖 N99.820、肌肉骨骼 M96.830，請依器官選。"],
@@ -1579,6 +1580,8 @@ G61.0|Guillain-Barre syndrome|格林巴利症候群|gbs;guillain barre syndrome
 R47.81|slurred speech|口齒不清|講話不清楚;說話不清楚;大舌頭
 R26.81|unsteady gait|走路不穩|步態不穩
 R25.1|tremor|手抖|顫抖
+R53.1|bilateral limb weakness|雙手無力|雙手臂無力;雙上肢無力;雙側上肢無力;雙腳無力;雙腿無力;雙下肢無力;雙側下肢無力;兩手無力;兩腳無力
+*R53.1,I67.89|focal limb weakness|手無力|手臂無力;手部無力;上肢無力;腳無力;腿無力;下肢無力;手腳無力;上下肢無力;hand weakness;arm weakness;leg weakness
 *R53.1,G81.90|limb weakness|肢體無力|四肢無力;單側無力;單側肢體無力;無力;weakness
 G20|Parkinson disease|巴金森氏症|巴金森;帕金森;帕金森氏症;parkinson's disease;parkinsonism
 F03.90|dementia|失智症|失智
@@ -2204,7 +2207,10 @@ const commonCode = (c,side) => typeof c==="string" ? c : c[side||"U"]||c.U;
 
 /** 整句剛好是常用診斷（可帶左右、可帶「3 天」這類時間）→ 指定碼；不是就回 null。 */
 function commonDxCodes(q){
-  const hit=lookupCommonDx(q);
+  q=q.replace(/有(?=無力)/,"");   // 「右手有無力」＝右手無力
+  let hit=lookupCommonDx(q);
+  // 手腳無力有寫左右才先給腦血管碼；沒寫側別可能是雙側或全身，先給 R53.1
+  if(hit&&hit[1]==="I67.89"&&/[左右]|單側|\b(?:left|right)\b/i.test(q)) hit=["I67.89","R53.1"];
   if(hit||!/疼痛/.test(q)) return hit;
   // 「腹部疼痛」「左腳疼痛」＝「腹痛」「左腳痛」；表裡只列短的寫法
   return lookupCommonDx(q.replace("疼痛","痛"))||lookupCommonDx(q.replace(/部?疼痛/,"痛"));
@@ -2714,7 +2720,7 @@ function splitInjuries(clause){
 }
 // 否定詞後面只有身體組織的字＋傷型才算；「無名指骨折」「無移位骨折」「無外傷性骨折」不在此列
 const NEG_TISSUE="(?:[鼻頷顎半月板盂唇韌帶肌腱軟骨內外側前後上下十字關節肋脊椎顱股脛腓橈尺肱髕盆鎖掌指趾跟阿基里斯旋轉袖肉開放閉鎖性頭腳足手腿膝踝肘腕肩髖胸腰頸臂部左右大小第一二三四五六七八九十蹠蹼骰楔\\d\\s]|非?移位性|粉碎性|複雜性|周邊|退化性|陳舊性|反覆|復發性|\\b(?:acl|pcl|mcl|lcl|ucl|tfcc|slap)\\b)*";
-const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷史?|傷口|(?<=[唇板骨節])退化)";
+const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷史?|傷口|無力|(?<=[唇板骨節])退化)";
 const NEG_ONE="(?<!有)(?:並無|並未|沒有|沒|無|未有|未見)(?:有|明顯的?|任何|合併|伴有|急性)*"+NEG_TISSUE+NEG_INJ+"(?:(?:或|及|和|與|跟|、)"+NEG_TISSUE+NEG_INJ+")*";
 const NEG_INJURY=NEG_ONE+"(?:\\s*(?:合併|而且|且|也|並且?|及|和|與)?\\s*"+NEG_ONE+")*";
 const NEG_INJURY_RE=new RegExp("^(.*?)"+NEG_INJURY+"(?:\\s*(?:無|沒有?)意識喪失)?[\\s。.!！]*$","i");
@@ -2780,7 +2786,7 @@ function analyzeQuery(q){
     const negEn=/^(?:no\b|denies?\b|denied\b|negative\s+for\b|(?:no|without)\s+evidence\s+of\b|absence\s+of\b|ruled?\s+out\b|r\s*\/\s*o\b|exclude(?:d)?\b)/i;
     const uncertainEn=/^(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|consider|likely|may\s+be|could\s+be|query)\b/i;
     const negZh=/^(?:否認|否定|未見|未發現|排除|已排除|沒有|無證據|無明顯|無任何|無(?:肺炎|糖尿病|骨折|胸痛|感染|出血|發燒|發熱|呼吸困難|心臟衰竭|腫瘤|癌))/;
-    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除|(?:有沒有|有無)(?!家可歸|.{0,3}意識))/;
+    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除|(?:有沒有|有無)(?!力|家可歸|.{0,3}意識))/;
     const uncertainAnywhere=/\b(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|may\s+be|could\s+be|rule\s+out|r\s*\/\s*o)\b/i;
     const uncertainZhAnywhere=/(?:疑似|懷疑|考慮|可能|待排|不排除)/;
     const negAnywhere=/\b(?:denies?|denied|negative\s+for|(?:no|without)\s+evidence\s+of|absence\s+of|ruled?\s+out)\b/i;
@@ -2814,7 +2820,7 @@ function analyzeQuery(q){
     }
 
     // 「右膝疼痛有無骨折」：待確認的只有後段，前段的症狀或傷照查
-    const ask=clause.match(/^(.*?\S)\s*(?:有沒有|有無)(?!家可歸|.{0,3}意識)(.+)$/);
+    const ask=clause.match(/^(.*?\S)\s*(?:有沒有|有無)(?!力|家可歸|.{0,3}意識)(.+)$/);
     if(ask&&!/不確定|不知/.test(ask[1])){
       warnings.push("已略過未確認的診斷：「"+ask[2].trim()+"」；請確認為確診後再查碼。");
       clause=ask[1].trim();
@@ -2824,7 +2830,7 @@ function analyzeQuery(q){
     const negInj=clause.match(NEG_INJURY_RE);
     if(negInj){
       warnings.push("已略過否定診斷：「"+clause.slice(negInj[1].length)+"」；否定內容不會當成確診搜尋。");
-      clause=negInj[1].trim();
+      clause=negInj[1].replace(/[\s,，]*(?:但是?|不過|可是)?\s*$/,"").trim();
       if(!clause||BODY_ONLY_RE.test(clause)) continue;
     }
 
