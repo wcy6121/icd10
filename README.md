@@ -127,5 +127,6 @@ python src/test_data.py
 - `src/template.html`：單檔頁面模板。
 - `src/build_figure.py`：把小人圖熱區寫進頁面模板，含「軀幹細分」小區塊。
 - `src/build_html.py`：內嵌資料、程式與圖片，輸出 `dist/icd_ed.html`。
+- `src/pack_data.py`：內嵌資料的壓縮格式（每筆只存跟前一筆不同的部分），建置時會核對還原後與原始資料完全相同。
 
 `data/`、`build/`、`dist/` 均為忽略版控的衍生資料；正式可重現基準是已版控的來源程式與 `index.html`。

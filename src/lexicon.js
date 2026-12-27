@@ -140,6 +140,28 @@ const AMBIGUOUS_ABBR = {
   "dm":"DM 未標示糖尿病型別；若已知第 1/第 2 型，請補充。",
 };
 
+// 整句只有這幾個字時，官方沒有唯一的碼：照給候選，但明講要補什麼
+const AMBIGUOUS_PHRASE = [
+  [/^(深頸部?感染|deep neck infection)$/i,"深頸部感染沒有單一官方碼：咽後／咽旁膿瘍 J39.0、頸部皮下膿瘍 L02.11、口底蜂窩組織炎 K12.2，請依部位選。"],
+  [/^(急性[上下]?肢體?缺血|[上下]?肢體?急性缺血|acute (upper |lower )?limb ischemia)$/i,"I74.- 用於已確認動脈栓塞或血栓；病因未明時官方索引給 I99.8。"],
+  [/^(術後出血|postoperative (bleeding|hemorrhage))$/i,"沒寫出血部位：L76.22 只限皮膚／皮下；消化道 K91.840、泌尿生殖 N99.820、肌肉骨骼 M96.830，請依器官選。"],
+  [/^(燒炭(中毒|自殺)?|charcoal burning)$/i,"「燒炭」以故意自傷 T58.2X2 列第一；意外或沒寫意圖請選 T58.2X1；病歷明載意圖無法判定才選 T58.2X4。"],
+  [/^(自殘|自傷|自我傷害|self[- ]harm)$/i,"R45.88 只用於確認沒有自殺意圖；自殺企圖用 T14.91，並另編實際的傷或中毒。"],
+  [/^(舊|陳舊性?)骨折|^old fracture/i,"Z87.81 只用於已癒合的骨折病史；未癒合、癒合不良或仍在追蹤，請用原骨折碼選後續照護第 7 碼。"],
+  [/^傷口癒合不良$/,"T81.89 用於手術傷口；外傷傷口請用原傷口碼並選後續照護第 7 碼。"],
+  [/^(尿道(破裂|斷裂)|urethral rupture)$/i,"S37.39 用於外傷；非外傷性尿道破裂官方索引給 N36.8。"],
+  [/^(胃穿孔|(gastric|stomach) perforation)$/i,"已確認是胃潰瘍穿孔請選 K25.5；外傷性胃破裂用 S36.39。"],
+  [/^(骨盆腔?膿瘍|pelvic abscess)$/i,"K65.1 用於男性或腹膜來源；女性骨盆腔膿瘍請依婦科病因選 N70–N73。"],
+  [/^軟骨(損傷|斷裂|受傷|撕裂)$/,"請補部位（膝、踝、腕、肋、耳…），軟骨傷的碼依部位決定。"],
+  [/^((左|右|雙)側?)?(內|外)?側副?韌帶(完全)?(斷裂|撕裂|損傷|受傷|拉傷)$/,"請補關節（膝、肘、拇指、踝…），側韌帶的碼依關節決定。"],
+  [/^(引流管|導管|管路)阻塞$/,"請寫哪一種管路再查：腦室腹腔引流管 T85.09、導尿管 T83.091、透析導管 T82.49。",true],
+  [/^(鋰中毒|lithium (toxicity|intoxication|poisoning))$/i,"以鋰鹽藥物意外中毒 T43.591 計；接觸金屬鋰請選 T56.891，故意服用請選第 6 碼 2。"],
+  [/^(牙齦膿[腫瘍]|(gum|gingival) abscess)$/i,"K05.20 是侵襲性（急性）牙周來源；根尖／牙齒來源請選 K04.7，牙周膿瘍選 K05.219。"],
+  [/^(顏面不對稱)$/,"以新發生的臉部無力 R29.810 計；先天性顏面不對稱是 Q67.0。"],
+  [/^(大腿|小腿)韌帶(斷裂|撕裂|損傷|受傷|拉傷)$/,"大腿、小腿沒有韌帶專用碼，暫以肌肉肌腱拉傷列出；若是膝或髖的韌帶，請改寫關節。"],
+  [/^(手|手腕|腕)?\s*(tfcc|三角(纖維)?軟骨)$/i,"只寫 TFCC 時以損傷計；若是退化或陳舊性，請加上「陳舊性」。"],
+  [/^(距骨骨軟骨損傷|olt|osteochondral lesion of talus|talus osteochondral lesion|talar dome lesion)$/i,"M93.27- 是剝離性骨軟骨炎；急性外傷造成的距骨骨軟骨骨折請查「距骨骨折」S92.1-。"],
+];
 // 碼名有這些限定詞、查詢卻沒提到時降權，避免把一般疾病自動升級成併發症或特殊病因。
 const SAFETY_QUALIFIERS = [
   ["hyperglycemia",0.34],["ketoacidosis",0.34],["hyperosmolarity",0.34],
@@ -326,8 +348,8 @@ const TENDON_SITE_RULES = TENDON_SITE.flatMap(([re,base,words])=>[
 const LIGAMENT_SITE = [
   [/(?<!後)前十字|\bacl\b|anterior cruciate/i, "S83.51", "anterior cruciate ligament knee", "", "", "M23.61"],
   [/後十字|\bpcl\b|posterior cruciate/i, "S83.52", "posterior cruciate ligament knee", "", "", "M23.62"],
-  [/^(?!.*(髕|patell|肘|elbow|拇|thumb))(?=.*(膝|knee|\bmcl\b)).*(內側|\bmedial|\bmcl\b)/i, "S83.41", "medial collateral ligament knee", "", "", "M23.63"],
-  [/^(?!.*(髕|patell|肘|elbow|拇|thumb))(?=.*(膝|knee|\blcl\b)).*(外側|\blateral|\blcl\b)/i, "S83.42", "lateral collateral ligament knee", "", "", "M23.64"],
+  [/^(?!.*(髕|patell|肘|elbow|踝|ankle|腕|wrist|指|thumb|finger|趾|足))(?=.*(膝|knee|\bmcl\b)).*(內側|\bmedial|\bmcl\b)/i, "S83.41", "medial collateral ligament knee", "", "", "M23.63"],
+  [/^(?!.*(髕|patell|肘|elbow|踝|ankle|腕|wrist|指|thumb|finger|趾|足))(?=.*(膝|knee|\blcl\b)).*(外側|\blateral|\blcl\b)/i, "S83.42", "lateral collateral ligament knee", "", "", "M23.64"],
   [/^(?=.*(膝|knee)).*(側韌帶|側副|collateral)/i, "S83.40", "unspecified collateral ligament knee", "", "", "M23.60"],
   [/十字韌帶|cruciate/i, "S83.50", "unspecified cruciate ligament knee", "", "", "M23.60"],
   [/膝|knee/i, "S83.9", "unspecified site knee", "", "", "M23.60"],
@@ -361,7 +383,9 @@ const LIGAMENT_SITE = [
   [/腰|下背|lumbar/i, "S33.5", "ligaments lumbar spine", "", "", "M24.28"],
   [/骨盆|pelvi[cs]/i, "S33.8", "other parts lumbar spine pelvis", "", "", ""],
   [/下巴|下[頷顎]|顳顎|\bjaw\b|temporomandibular/i, "S03.4", "jaw", "", "", ""],
-  [/^(?!.*(橈|尺|radial|ulnar)).*(側副?韌帶|collateral)/i, "S83.40", "unspecified collateral ligament knee", "", "", "M23.60"],   // 沒講部位的側韌帶多指膝
+  // 官方索引 Rupture, traumatic, ligament, radial／ulnar collateral（未寫部位）→ S53.2-／S53.3-
+  [/橈側|\bradial collateral/i, "S53.43", "radial collateral ligament elbow", "S53.2", "radial collateral ligament", ""],
+  [/尺側|\bulnar collateral/i, "S53.44", "ulnar collateral ligament elbow", "S53.3", "ulnar collateral ligament", ""],
   [/^(?!.*(牙|齒|periodont|髕|patell|半月|menisc|脊|spin))/i, "T14.8", "other injury unspecified body region", "", "", ""],       // 官方沒有的部位：不亂給手腕或腰椎
 ];
 const LIGAMENT_RE = /^(?=.*(韌帶|ligament|syndesmo|\b(atfl|cfl|ucl|acl|pcl|mcl|lcl|tfcc)\b|triangular fibro-?cartilage|三角(纖維)?軟骨|high[- ]ankle (sprain|strain|injur)|高位?[腳足]?踝(關節|部)?(扭|拉傷|損傷|受傷)))(?!.*(自發|退化|degenerat|非外傷|spontaneous|骨折|fracture|脫臼|disloc|動脈|靜脈|血管|(?<!(?:合併|伴).{0,6})神經|arter|vein|venous|vessel|nerve|產|子宮|闊韌帶|圓韌帶|\b(broad|round) ligament|uter|obstet|deliver|partum))/i;
@@ -381,19 +405,25 @@ const JOINT_CARTILAGE = [
   [/肘|elbow/i, "S53.40", "unspecified elbow", "M24.12", "elbow"],
   [/腕|舟月|月三角|wrist|scapholunate|lunotriquetral/i, "S63.50", "unspecified wrist", "M24.13", "wrist"],
 ];
-const LABRUM_RE = /^(?=.*(盂唇|臼唇|關節唇|\blabr(al|um)\b|\bslap (tear|lesion|injur)|bankart))(?!.*(骨折|fracture|bony|骨性|術後|修補|repair))/i;
+const LABRUM_RE = /^(?=.*(盂唇|臼唇|關節唇|\blabr(al|um)\b|\bslap (tear|lesion|injur)|bankart))(?=.*(撕|裂|斷|脫離|剝離|損傷|受傷|外傷|傷害|\btear|\btorn\b|injur|lesion|病灶|病變|detach|avuls|slap|bankart))(?!.*(骨折|fracture|bony|骨性|術後|修補|repair|脫臼|脫位|disloc|囊腫|cyst|先天|發育不良|dyspla|congenital|外翻))/i;
 const KNEE_CARTILAGE_RE = /^(?=.*(膝|knee))(?=.*(軟骨|cartilage))(?!.*(半月|menisc|髕|patell|韌帶|ligament|骨折|fracture|軟化|malaci|炎))/i;
 const COSTAL_CARTILAGE_RE = /^(?!.*(肋骨|\bribs? fracture)).*(肋軟骨|costal cartilage|rib cartilage|costochondral)/i;
 const LARYNX_CARTILAGE_RE = /(甲狀|環狀|喉|氣管)軟骨|(thyroid|cricoid|laryngeal|tracheal) cartilage/i;
 const TFCC_RE = /\btfcc\b|triangular fibro-?cartilage|三角(纖維)?軟骨/i;
 const LIGAMENT_OLD_RULES = [
   // 陳舊／退化的 TFCC＝腕部關節軟骨疾患（官方索引 Tear, articular cartilage, old → Derangement, joint, articular cartilage, wrist）
-  [[TFCC_RE, /^(?!.*(骨折|fracture|脫臼|disloc))/i, /陳舊|舊|慢性|(?<!\by(?:ea)?rs?[- ]|y\/)\bold\b|chronic|退化|磨損|degenerat/i], ["M24.13"], "other articular cartilage disorders wrist"],
+  [[TFCC_RE, /^(?!.*(骨折|fracture|脫臼|disloc|術後|手術|修補|repair|surgery))/i, /陳舊|舊|慢性|(?<!\by(?:ea)?rs?[- ]|y\/)\bold\b|chronic|退化|磨損|degenerat/i], ["M24.13"], "other articular cartilage disorders wrist"],
   // 官方索引 Derangement, meniscus：due to old tear M23.2-；退化性 M23.3-（M23.3 包含 degenerate meniscus）
+  ...[[/前角|anterior horn/i,"anterior",1],[/後角|posterior horn/i,"posterior",2]].flatMap(([horn,h,n])=>[[/內側|\bmedial/i,"medial",0],[/外側|\blateral/i,"lateral",3]].flatMap(([re,m,add])=>[
+    [[MENISCUS_RE, re, horn, WEAR_RE], ["M23.3"+(n+add)], `other meniscus derangements ${h} horn ${m} meniscus`],
+    [[MENISCUS_RE, re, horn, LIGAMENT_OLD_INJ_RE, LIGAMENT_OLD_RE], ["M23.2"+(n+add)], `derangement ${h} horn ${m} meniscus old tear injury`],
+  ])),
   ...MENISCUS_SIDE.flatMap(([re,m])=>[
     [[MENISCUS_RE, re, WEAR_RE], ["M23.30"], "other meniscus derangements unspecified "+m, new RegExp("unspecified "+m,"i")],
     [[MENISCUS_RE, re, LIGAMENT_OLD_INJ_RE, LIGAMENT_OLD_RE], ["M23.20"], "derangement unspecified "+m+" old tear injury", new RegExp("unspecified "+m,"i")],
   ]),
+  [[/盂唇|臼唇|\blabr(al|um)\b/i, WEAR_RE, /髖|臼唇|\bhip\b|acetab/i], ["M24.15"], "other articular cartilage disorders hip"],
+  [[/盂唇|\blabr(al|um)\b/i, WEAR_RE, /肩|shoulder|glenoid/i], ["M24.11"], "other articular cartilage disorders shoulder"],
   ...JOINT_CARTILAGE.flatMap(([re,,,old,w])=>[LIGAMENT_OLD_RE,WEAR_RE].map(o=>[[JOINT_CARTILAGE_RE, re, o], [old], "other articular cartilage disorders "+w])),
   [[KNEE_CARTILAGE_RE, WEAR_RE], ["M23.9"], "unspecified internal derangement knee"],
   [[KNEE_CARTILAGE_RE, LIGAMENT_INJ_RE, LIGAMENT_OLD_RE], ["M23.20","M23.9"], "derangement unspecified meniscus old tear injury"],
@@ -407,7 +437,24 @@ const LIGAMENT_SITE_RULES = LIGAMENT_SITE.flatMap(([re,sprain,sprainWords,ruptur
 // gamekeeper／skier thumb＝拇指掌指關節尺側副韌帶扭傷；官方索引沒有列，Kiwi 2026-12-26 定案用 S63.64-
 const GAMEKEEPER_RE = /^(?=.*((gamekeeper|skier)['’]?s?['’]? thumb|(滑雪者?|獵場看守人)的?拇指))(?!.*(骨折|fracture|脫臼|disloc))/i;
 const RING_STUCK_RE = /戒指.*(卡|拔不|太緊|取不|脫不|勒)|(卡|勒).*戒指|\bring (is )?stuck\b|\bstuck ring\b/i;
+const SIDE_CHEST_RE=/^(?!.*(背|後壁|後側|後胸|乳|血管|肺|心)).*[左右]側?(前)?胸(?!椎|骨|鎖|腔|大肌|主動)/;
+const CHEST_IN_RE=/(穿入|刺入|穿透|穿破|進入)(到)?胸腔/, CHEST_FB_RE=/異物(?!感)/;
+// 蹠骨、掌骨寫了第幾根：照那一根，不可換成別根
+const NTH=[["一1","first"],["二2","second"],["三3","third"],["四4","fourth"],["五5","fifth"]];
+const NONDISP_RE=/非移位|nondisplaced/i;
 const TRAUMA_RULES = [
+  ...NTH.flatMap(([n,en],i)=>[true,false].map(non=>[[new RegExp("第?["+n+"]蹠骨"),/骨折/,...(non?[NONDISP_RE]:[])],["S92.3"+(i+1)],(non?"nondisplaced":"displaced")+" fracture "+en+" metatarsal bone foot",...(non?[/nondisplaced/i]:[])])),
+  // 踝骨折沒寫內外踝：官方 S82.89-（Fracture of ankle NOS），不可自行指定內踝
+  [[/^(?!.*(內|外|雙|三|後)側?踝).*踝/, /骨折/, NONDISP_RE], ["S82.89"], "other fracture lower leg"],
+  // 「左胸撕裂傷」沒寫前後，以前胸壁計；寫了後壁、背、乳房的不走這裡
+  [[SIDE_CHEST_RE, /裂傷|割傷|切傷/, CHEST_IN_RE, /^(?!.*異物)/], ["S21.31"], "laceration without foreign body front wall thorax with penetration"],
+  [[SIDE_CHEST_RE, /穿刺|刺傷/, CHEST_IN_RE, /^(?!.*異物)/], ["S21.33"], "puncture wound without foreign body front wall thorax with penetration"],
+  [[SIDE_CHEST_RE, /裂傷|割傷|切傷/, CHEST_FB_RE, /^(?!.*胸腔)/], ["S21.12"], "laceration with foreign body front wall thorax without penetration"],
+  [[SIDE_CHEST_RE, /穿刺|刺傷/, CHEST_FB_RE, /^(?!.*胸腔)/], ["S21.14"], "puncture wound with foreign body front wall thorax without penetration"],
+  [[SIDE_CHEST_RE, /裂傷|割傷|切傷/, /^(?!.*(異物(?!感)|胸腔))/], ["S21.11"], "laceration without foreign body front wall thorax without penetration"],
+  [[SIDE_CHEST_RE, /穿刺|刺傷/, /^(?!.*(異物(?!感)|胸腔))/], ["S21.13"], "puncture wound without foreign body front wall thorax without penetration"],
+  [[SIDE_CHEST_RE, /擦傷/], ["S20.31"], "abrasion front wall thorax"],
+  [[SIDE_CHEST_RE, /挫傷|瘀|鈍傷/], ["S20.21"], "contusion front wall thorax"],
   // 官方索引 Constriction, external, finger S60.44-、thumb S60.34-
   [[RING_STUCK_RE, /拇指|thumb/i], ["S60.34"], "external constriction thumb"],
   [[RING_STUCK_RE], ["S60.44"], "external constriction FINGER"],
@@ -470,6 +517,10 @@ const TRAUMA_RULES = [
   [[MENISCUS_RE, /桶柄|bucket/i, /內側|\bmedial/i], ["S83.21"], "bucket-handle tear medial meniscus current knee"],
   [[MENISCUS_RE, /桶柄|bucket/i, /外側|\blateral/i], ["S83.25"], "bucket-handle tear lateral meniscus current knee"],
   [[MENISCUS_RE, /桶柄|bucket/i], ["S83.20"], "bucket-handle tear unspecified meniscus current knee", /bucket/i],
+  [[MENISCUS_RE, /複雜|複合|complex/i, LIGAMENT_INJ_RE, /內側|\bmedial/i], ["S83.23"], "complex tear medial meniscus current knee"],
+  [[MENISCUS_RE, /複雜|複合|complex/i, LIGAMENT_INJ_RE, /外側|\blateral/i], ["S83.27"], "complex tear lateral meniscus current knee"],
+  [[MENISCUS_RE, /周邊|邊緣|peripheral/i, LIGAMENT_INJ_RE, /內側|\bmedial/i], ["S83.22"], "peripheral tear medial meniscus current knee"],
+  [[MENISCUS_RE, /周邊|邊緣|peripheral/i, LIGAMENT_INJ_RE, /外側|\blateral/i], ["S83.26"], "peripheral tear lateral meniscus current knee"],
   [[MENISCUS_RE, LIGAMENT_INJ_RE, /內側|\bmedial/i], ["S83.24"], "other tear medial meniscus current knee"],
   [[MENISCUS_RE, LIGAMENT_INJ_RE, /外側|\blateral/i], ["S83.28"], "other tear lateral meniscus current knee"],
   [[MENISCUS_RE, LIGAMENT_INJ_RE], ["S83.20"], "unspecified tear unspecified meniscus current knee"],
@@ -484,7 +535,13 @@ const TRAUMA_RULES = [
   [[TFCC_RE, /^(?!.*(骨折|fracture|脫臼|disloc|術後|repair))/i], ["S63.59"], "sprain other specified wrist"],
   ...JOINT_CARTILAGE.map(([re,sprain,w,old,oldWords])=>[[JOINT_CARTILAGE_RE, re, LIGAMENT_INJ_RE], [sprain], "sprain "+w]),
   // 官方索引 Laceration, ear S01.31-
+  [[/耳(朵|廓)?軟骨|(ear|auricular) cartilage/i, /裂|lacerat|\btear\b/i, /^(?!.*(無|沒有?|未|without|no ).{0,6}(異物(?!感)|foreign)).*(異物(?!感)|foreign body)/i], ["S01.32"], "laceration with foreign body ear"],
   [[/耳(朵|廓)?軟骨|(ear|auricular) cartilage/i, /斷|裂|骨折|外露|露出|fracture|\btear\b|lacerat|expos/i], ["S01.31"], "laceration without foreign body ear"],
+  // 官方索引 Dislocation, patella：recurrent M22.0-、recurrent incomplete M22.1-、lateral S83.01-、specified NEC S83.09-
+  [[/髕骨|patell/i, /反覆|復發|習慣性|recurr/i, /半脫|sublux/i], ["M22.1"], "recurrent subluxation patella knee"],
+  [[/髕骨|patell/i, /反覆|復發|習慣性|recurr/i, /脫位|脫臼|disloc/i], ["M22.0"], "recurrent dislocation patella knee"],
+  [[/髕骨|patell/i, /外側|\blateral/i, /脫位|脫臼|disloc/i, /^(?!.*(半脫|sublux|人工|prosthe))/i], ["S83.01"], "lateral dislocation patella", /lateral dislocation/i],
+  [[/髕骨|patell/i, /內側|\bmedial/i, /脫位|脫臼|disloc/i, /^(?!.*(半脫|sublux|人工|prosthe))/i], ["S83.09"], "other dislocation patella", /other dislocation/i],
   [[/髕骨|patell/i, /脫位|脫臼|disloc/i, /^(?!.*(半脫|sublux|人工|prosthe))/i], ["S83.00"], "unspecified dislocation patella", /unspecified dislocation/i],
   [[KNEE_CARTILAGE_RE, LIGAMENT_INJ_RE], ["S83.3"], "tear articular cartilage knee current"],
   // 官方索引 Fracture, costochondral cartilage S23.41；Dislocation, costochondral S23.29；Injury, costochondral S29.9；Costochondritis M94.0
@@ -846,7 +903,7 @@ const FRACTURE_CHIPS = {
 
 // Node 端：掛到 globalThis，讓 search_core.js 的自由變數解析得到；瀏覽器不進此塊(const 已在同作用域)。
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { SEV_ORDER, SYN, STOP, ABBR, QUERY_REWRITES, AMBIGUOUS_ABBR, SAFETY_QUALIFIERS,
+  module.exports = { SEV_ORDER, SYN, STOP, ABBR, QUERY_REWRITES, AMBIGUOUS_ABBR, AMBIGUOUS_PHRASE, SAFETY_QUALIFIERS,
     TRAUMA_TYPE, TRAUMA_PART, TRAUMA_MAP, NAMED_BONE,
     LIGAMENT_OLD_RULES, PHRASE_RE, INJURY_NAME, CELLULITIS_RE, CELLULITIS_OTHER_RE, CELLULITIS_SITE, TOE_UNNAMED_RE, LOC_RE, LOC_NEG_RE, LOC_UNKNOWN_RE, LOC_NUM, LOC_STATED_RE, LOC_FEW_MIN_RE, LOC_TIME_RE, LOC_DURATION_RE, TBI_RE, BLEED_RE, TRAUMATIC_RE, CHRONIC_RE, TRAUMA_LAY, TRAUMA_RULES, BURN_RE, CORROSION_RE, BURN_NOT_SKIN_RE, BURN_DEGREE, BURN_SITE, WOUND_KIND, WOUND_SITE, ABD_QUADRANT, FINGER_NAME, SPECIFIER, EXTRA_SKIP, PHRASE_CODE, FRACTURE_CHIPS };
   Object.assign(globalThis, module.exports);

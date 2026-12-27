@@ -454,6 +454,18 @@ function splitInjuries(clause){
     return m&&hasOwnInjury(m[2])?[m[1],m[2]]:[x];
   });
 }
+// 否定詞後面只有身體組織的字＋傷型才算；「無名指骨折」「無移位骨折」「無外傷性骨折」不在此列
+const NEG_TISSUE="(?:[半月板盂唇韌帶肌腱軟骨內外側前後上下十字關節肋脊椎顱股脛腓橈尺肱髕盆鎖掌指趾跟阿基里斯旋轉袖肉開放閉鎖性頭腳足手腿膝踝肘腕肩髖胸腰頸臂部左右大小第一二三四五六七八九十蹠蹼骰楔\\d\\s]|非?移位性|粉碎性|複雜性|周邊|退化性|陳舊性|反覆|復發性|\\b(?:acl|pcl|mcl|lcl|ucl|tfcc|slap)\\b)*";
+const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷|傷口|(?<=[唇板骨節])退化)";
+const NEG_ONE="(?<!有)(?:並無|並未|沒有|沒|無|未有|未見)(?:有|明顯的?|任何|合併|伴有|急性)*"+NEG_TISSUE+NEG_INJ+"(?:(?:或|及|和|與|跟|、)"+NEG_TISSUE+NEG_INJ+")*";
+const NEG_INJURY=NEG_ONE+"(?:\\s*(?:合併|而且|且|也|並且?|及|和|與)?\\s*"+NEG_ONE+")*";
+const NEG_INJURY_RE=new RegExp("^(.*?)"+NEG_INJURY+"(?:\\s*(?:無|沒有?)意識喪失)?[\\s。.!！]*$","i");
+// 「右膝沒有骨折但有韌帶扭傷」：只拿掉被否定的那一段；後段沒寫部位才沿用前段的
+const NEG_BUT_RE=new RegExp("^([^,，。;；\\n]*?)("+NEG_INJURY+")\\s*[,，]?\\s*(?:但是?|不過|可是|只有|僅有?)\\s*(?:仍|還)?(?:有|合併|是)?([^。;；\\n]+)","gim");
+// 傷口「無異物」＝官方碼名的「未伴有異物」，本來就排第一；留著「異物」兩字反而會查到異物碼。「無異物感」是症狀，不算
+const NO_FB_RE=/(裂傷|割傷|切傷|刺傷|咬傷|傷口|裂開)\s*[,，]?\s*(?:並無|並未|沒有|沒|無)(?:明顯|合併|伴有|殘留|任何)*異物(?!感)(?:殘留|存留)?/g;
+const BODY_ONLY_RE=/^[左右雙兩內外側邊的部壁後與和及、手腕肘掌背指臂前上下膝蓋小大腿腳踝足跟趾肩膀髖臀胸腰頸頭臉額眼耳鼻口腹骨盆脊椎拇食中無名尾\s]+$/;
+const BODY_LEAD_RE=new RegExp(BODY_ONLY_RE.source.replace("$",""));
 function analyzeQuery(q){
   // 保留換行給 splitClinicalQuery 當可靠分句；只壓縮同一行的水平空白。
   const warnings=[];
@@ -462,6 +474,30 @@ function analyzeQuery(q){
     .replace(/(大腦|小腦|腦幹)挫傷(?:及|[,，、])\s*(撕?裂傷)(?:及(出血))?/g,"$1挫傷$2$3")
     .replace(/contusion(?: and|,) laceration(?:,? and hemorrhage)? of (?=(?:right |left )?(?:cereb|brain ?stem))/gi,m=>m.replace(/,| and/g,""));
   if(!raw) return {queries:[],warnings:[],blocked:false};
+  // 官方碼只分左右或單根多根，不分第幾根肋骨；肋骨等也沒有「非移位性」的碼，留著會撞到手腳的碼
+  raw=raw.replace(/第?\s*[一二三四五六七八九十\d]+\s*(?:到|至|[-~～、及和與])\s*第?\s*[一二三四五六七八九十\d]+\s*(?:根|支|條)?\s*(?=肋骨?)/g,"多根")
+    .replace(/(?:[二兩三四五六七八九十]|[2-9]|1\d)\s*(?:根|支|條)\s*(?=肋骨?)/g,"多根")
+    .replace(/第\s*[一二三四五六七八九十\d]+\s*(?:根|支|條)?\s*(?=肋骨?)/g,"")
+    .replace(/(?:一|單|\b1|(?<=[^\d十])1)\s*(?:根|支|條)\s*(?=肋骨?)/g,"")
+    .replace(/(肋骨?|鼻骨?|顱骨?|頭骨|下頷骨?|下巴|胸椎|腰椎|骨盆|胸骨|手指)(?:無|沒有)明?顯?(?:移位|位移)性?的?(?=骨折)/g,"$1")
+    .replace(/((?:肋骨?|鼻骨?|顱骨?|頭骨|下頷骨?|下巴|胸椎|腰椎|骨盆|胸骨|手指)骨折)\s*[,，]?\s*(?:無|沒有)明?顯?(?:移位|位移)/g,"$1");
+  // 「眼睛傷口沒有異物但有結膜出血」：無異物只修飾前面的傷口，後段另查
+  raw=raw.replace(/((?:裂傷|割傷|切傷|刺傷|咬傷|傷口))\s*[,，]?\s*(?:並無|沒有|沒|無)異物\s*[,，]?\s*(?:但是?|不過|可是)\s*(?:仍)?有?([^,，。;；\n]+)/g,(m,wound,tail,at,all)=>{
+    const lead=(all.slice(0,at).split(/[,，。;；\n]/).pop().match(BODY_LEAD_RE)||[""])[0];
+    return wound+"；"+(new RegExp(NEG_INJ).test(tail)&&!/^\s*[左右雙兩]/.test(tail)?lead:"")+tail;
+  });
+  raw=raw.replace(NO_FB_RE,"$1")
+    .replace(/(?:無|沒有)明?顯?(?:移位|位移)性?的?(?=\S{0,8}骨折)/g,"非移位性")
+    .replace(/骨折\s*[,，]?\s*(?:無|沒有)明?顯?(?:移位|位移)(?=\s*(?:$|[,，。;；\n]))/gm,"非移位性骨折")
+    .replace(/\bhiv\b(?:\s+infection)?\s+(?:without|with no)\s+(?:any\s+)?symptoms?\b/gi,"HIV infection without symptoms")
+    .replace(/\bfood allergy\s+without\s+(?:an?\s+|any\s+)?(?:allergic\s+)?reactions?\b/gi,"food allergy without reaction")
+    .replace(NEG_BUT_RE,(m,pre,neg,tail)=>{
+      warnings.push("已略過句中的否定內容：「"+neg.trim()+"」。");
+      const site=/^\s*[左右雙兩]/.test(tail)||hasOwnInjury(tail), bare=BODY_ONLY_RE.test(pre);
+      if(!pre.trim()||site&&bare) return tail;
+      if(bare) return pre+tail;
+      return pre+"；"+(site?"":(pre.match(BODY_LEAD_RE)||[""])[0])+tail;
+    });
   raw=foldNegatedList(raw,warnings);
   // 頭部外傷句裡的 GCS 分數不是診斷名稱，拿掉再查(單獨查 GCS 仍找 R40.2-)
   if(TBI_RE.test(raw)||/外傷|顱內|頭部/.test(raw)) raw=raw.replace(/[,，(（]?\s*\bgcs\b\s*[:：=]?\s*(?:e\s*\d\s*v\s*[\dtae]\s*m\s*\d|\d{1,2}(?:\s*\/\s*15)?\s*分?)\s*[)）]?/gi," ").replace(/\s+([,，])/g,"$1").replace(/ +/g," ").trim()||raw;
@@ -486,7 +522,7 @@ function analyzeQuery(q){
     const negEn=/^(?:no\b|denies?\b|denied\b|negative\s+for\b|(?:no|without)\s+evidence\s+of\b|absence\s+of\b|ruled?\s+out\b|r\s*\/\s*o\b|exclude(?:d)?\b)/i;
     const uncertainEn=/^(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|consider|likely|may\s+be|could\s+be|query)\b/i;
     const negZh=/^(?:否認|否定|未見|未發現|排除|已排除|沒有|無證據|無明顯|無任何|無(?:肺炎|糖尿病|骨折|胸痛|感染|出血|發燒|發熱|呼吸困難|心臟衰竭|腫瘤|癌))/;
-    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除)/;
+    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除|(?:有沒有|有無)(?!家可歸|.{0,3}意識))/;
     const uncertainAnywhere=/\b(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|may\s+be|could\s+be|rule\s+out|r\s*\/\s*o)\b/i;
     const uncertainZhAnywhere=/(?:疑似|懷疑|考慮|可能|待排|不排除)/;
     const negAnywhere=/\b(?:denies?|denied|negative\s+for|(?:no|without)\s+evidence\s+of|absence\s+of|ruled?\s+out)\b/i;
@@ -519,6 +555,21 @@ function analyzeQuery(q){
       continue;
     }
 
+    // 「右膝疼痛有無骨折」：待確認的只有後段，前段的症狀或傷照查
+    const ask=clause.match(/^(.*?\S)\s*(?:有沒有|有無)(?!家可歸|.{0,3}意識)(.+)$/);
+    if(ask&&!/不確定|不知/.test(ask[1])){
+      warnings.push("已略過未確認的診斷：「"+ask[2].trim()+"」；請確認為確診後再查碼。");
+      clause=ask[1].trim();
+      if(BODY_ONLY_RE.test(clause)) continue;
+    }
+    // 「右膝沒有半月板撕裂」「左膝挫傷無骨折」：否定詞緊接在部位後、沒有空格。否定的傷一律拿掉，不可變成確診碼
+    const negInj=clause.match(NEG_INJURY_RE);
+    if(negInj){
+      warnings.push("已略過否定診斷：「"+clause.slice(negInj[1].length)+"」；否定內容不會當成確診搜尋。");
+      clause=negInj[1].trim();
+      if(!clause||BODY_ONLY_RE.test(clause)) continue;
+    }
+
     // 句中否定：保留否定詞前的確診/症狀，捨棄後段；ICD 常見的 without qualifier 則完整保留。
     let cut=clause.match(/^(.*?)(?:\s+|[,，]\s*)(?:no\b|denies?\b|negative\s+for\b|(?:no|without)\s+evidence\s+of\b)(.+)$/i);
     if(cut && cut[1].trim()){
@@ -537,7 +588,7 @@ function analyzeQuery(q){
       }
     }
     if(!(cut && cut[1] && clause===cut[1].trim())){
-      const keepWithout=/\bwithout\s+(?:loss\s+of\s+consciousness|return\s+to|coma|complications?|angina(?:\s+pectoris)?|bleeding|perforation|obstruction|esophagitis|hypoxia|hypercapnia|status\s+epilepticus|foreign\s+body|nail\s+damage|heart\s+failure|acute\s+cor\s+pulmonale)\b/i;
+      const keepWithout=/\bwithout\s+(?:loss\s+of\s+consciousness|return\s+to|coma|complications?|angina(?:\s+pectoris)?|bleeding|perforation|obstruction|esophagitis|hypoxia|hypercapnia|status\s+epilepticus|foreign\s+body|nail\s+damage|heart\s+failure|acute\s+cor\s+pulmonale)\b|\bhiv\b.*\bwithout\s+symptoms?\b|\ballerg\w*\b.*\bwithout\s+reaction\b/i;
       cut=clause.match(/^(.*?)\s+without\s+(.+)$/i);
       if(cut && cut[1].trim() && !keepWithout.test(clause)){
         clause=cut[1].trim();
@@ -547,7 +598,12 @@ function analyzeQuery(q){
     if(clause&&noLoc) clause+=" without loss of consciousness";
     if(clause) active.push(...expandBilateralInjury(clause));
   }
-  const queries=uniqueStrings(active);
+  // 提示比對的是整理後的每一組診斷，「術後出血3天」「自殘；右手腕割傷」也要提醒
+  const queries=uniqueStrings(active).filter(query=>{
+    const bare=query.replace(/^(?:左|右|雙)側?|^(?:left|right|bilateral)\s+/i,"").replace(DURATION_TAIL_RE,"").trim();
+    for(const [re,msg,stop] of AMBIGUOUS_PHRASE) if(re.test(bare)){ warnings.push(msg); if(stop) return false; }
+    return true;
+  });
   if(queries.length>1) warnings.push("已將複合敘述拆成 "+queries.length+" 組，避免側別或部位跨診斷串台。");
   return {queries,warnings:uniqueStrings(warnings),blocked:queries.length===0};
 }

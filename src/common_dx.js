@@ -21,10 +21,11 @@ function spineRows(){
 }
 const COMMON_DX_TEXT = `
 R50.9|fever|發燒|發燒待查;fuo;fever of unknown origin;不明熱;兒童發燒;小孩發燒
-R51.9|headache|頭痛|
+*R51.9|headache|頭痛|
 R42|dizziness|頭暈|
-R07.9|chest pain|胸痛|
-R10.9|abdominal pain|腹痛|肚子痛;abd pain
+*R07.89|chest tightness|胸悶|胸口悶;胸部悶;chest discomfort
+*R07.9|chest pain|胸痛|
+*R10.9|abdominal pain|腹痛|肚子痛;abd pain
 R10.13,R10.9|epigastric pain|上腹部悶痛|胃痛;心窩痛;心窩部痛;epigastralgia
 R10.31|right lower quadrant pain|右下腹痛|rlq pain
 R10.11|right upper quadrant pain|右上腹痛|ruq pain
@@ -208,7 +209,7 @@ H90.5|sensorineural hearing loss|感音神經性聽損|snhl
 R42|vertigo|眩暈|
 H81.10|benign paroxysmal positional vertigo|耳石脫落|bppv
 H81.01/H81.02/H81.09/H81.03|Meniere disease|梅尼爾氏症|meniere;meniere's disease;梅尼爾
-K08.89|toothache|牙痛|
+K08.89|toothache|牙痛|牙齒痛;牙齒疼痛;
 K04.7|dental abscess|牙齒膿瘍|牙膿瘍;tooth abscess;齒槽膿瘍
 K12.1,K12.0|oral ulcer|口腔潰瘍|嘴破;嘴巴破;mouth ulcer
 *R22.0|facial swelling|臉腫|臉部腫脹
@@ -377,18 +378,21 @@ L89.93|stage 3 pressure ulcer|第三期褥瘡|第三期壓瘡;三期褥瘡;褥�
 M10.9|gout|痛風|gouty arthritis;痛風發作;痛風性關節炎;gout attack
 M00.9|septic arthritis|化膿性關節炎|細菌性關節炎;敗血性關節炎
 M86.9|osteomyelitis|骨髓炎|
-M54.50|low back pain|下背痛|lbp;腰痛
-M54.9|back pain|背痛|backache
-M54.2|neck pain|頸部痛|脖子痛;頸部疼痛
+*M54.50|low back pain|下背痛|lbp;腰痛
+*M54.9|back pain|背痛|backache
+M25.50|joint pain|關節痛|arthralgia
+G89.3|cancer pain|癌症疼痛|癌痛;癌症痛;腫瘤疼痛;neoplasm related pain
+*M54.2|neck pain|頸部痛|脖子痛;頸部疼痛
 M43.6|torticollis|落枕|stiff neck;頸部僵硬;脖子僵硬
 M51.26,M50.20|herniated intervertebral disc|椎間盤突出|腰椎椎間盤突出;hivd
 M50.20|cervical disc herniation|頸椎椎間盤突出|
 M54.31/M54.32/M54.30|sciatica|坐骨神經痛|
-M25.511/M25.512/M25.519|shoulder pain|肩膀痛|肩痛;肩部痛
+M25.511/M25.512/M25.519|shoulder pain|肩膀痛|肩痛;肩部痛;肩疼痛;肩膀疼痛;肩部疼痛;肩關節痛;肩關節疼痛
 M75.01/M75.02/M75.00|frozen shoulder|五十肩|沾黏性肩關節囊炎
-M25.561/M25.562/M25.569|knee pain|膝蓋痛|膝痛;膝部痛
+M25.561/M25.562/M25.569|knee pain|膝蓋痛|膝痛;膝部痛;膝疼痛;膝蓋疼痛;膝部疼痛;膝關節痛;膝關節疼痛
 M19.90|osteoarthritis|退化性關節炎|
-M17.11/M17.12/M17.9/M17.0|knee osteoarthritis|膝關節退化|oa knee;膝部退化性關節炎;退化性膝關節炎
+M16.11/M16.12/M16.9/M16.0|hip osteoarthritis|髖關節退化|髖退化;髖部退化性關節炎;退化性髖關節炎;oa hip
+M17.11/M17.12/M17.9/M17.0|knee osteoarthritis|膝關節退化|oa knee;膝部退化性關節炎;退化性膝關節炎;膝退化;膝蓋退化
 M77.11/M77.12/M77.10|tennis elbow|網球肘|lateral epicondylitis
 M65.30|trigger finger|板機指|扳機指
 G56.01/G56.02/G56.00/G56.03|carpal tunnel syndrome|腕隧道症候群|cts
@@ -443,7 +447,7 @@ T58.91,T58.92,T58.94|carbon monoxide poisoning|一氧化碳中毒|co intoxicatio
 T60.0X1,T60.0X2,T60.0X4|organophosphate poisoning|有機磷中毒|organophosphate intoxication
 T60.91,T60.92,T60.94|pesticide poisoning|農藥中毒|
 T60.3X1,T60.3X2,T60.3X4|paraquat poisoning|巴拉刈中毒|paraquat intoxication
-T54.91,T54.92,T54.94|corrosive ingestion|喝漂白水|誤食漂白水;誤食鹽酸;喝鹽酸;誤食清潔劑;漂白水誤食;誤喝漂白水;bleach ingestion
+T54.91,T54.92,T54.94|corrosive ingestion|喝漂白水|誤食漂白水;漂白水誤食;誤喝漂白水;bleach ingestion
 A05.9|food poisoning|食物中毒|
 T61.771|pufferfish poisoning|河豚中毒|
 S61.511/S61.512/S61.519,X78.9|wrist cutting|割腕|
@@ -467,7 +471,8 @@ K94.00|colostomy complication|人工肛門併發症|
 T81.49,L08.9|wound infection|傷口感染|
 Z48.00|wound dressing change|傷口換藥|換藥
 Z48.02|suture removal|拆線|remove stitches
-Z23|tetanus vaccination|破傷風預防|破傷風疫苗;打破傷風;破傷風預防注射;打破傷風針;tetanus toxoid;疫苗接種;打疫苗;vaccination
+Z23|tetanus vaccination|破傷風預防|破傷風疫苗;打破傷風;破傷風預防注射;打破傷風針;tetanus toxoid
+Z23|vaccination|疫苗接種|打疫苗;預防接種;immunization
 Z20.3,Z23|rabies exposure|狂犬病暴露|狂犬病預防;狂犬病疫苗;接觸狂犬病動物
 Z76.0|medication refill|拿藥|領藥
 Z02.79|medical certificate|開立診斷書|開診斷書
@@ -482,7 +487,7 @@ S40.011/S40.012/S40.019|clavicle contusion|鎖骨挫傷|鎖骨處挫傷
 S60.449|ring stuck on finger|手指卡戒指|戒指拔不下來;戒指卡住;ring stuck
 S61.441/S61.442/S61.449|fish hook in hand|魚鉤刺到手|手被魚鉤勾到;魚鉤勾到手
 S02.91,S02.0|linear skull fracture|顱骨線性骨折|線性顱骨骨折;頭骨線性骨折
-M25.551/M25.552/M25.559|hip pain|髖部疼痛|髖關節痛;髖痛
+M25.551/M25.552/M25.559|hip pain|髖部疼痛|髖關節痛;髖痛;髖疼痛;髖關節疼痛
 S05.11/S05.12/S05.10|traumatic hyphema|外傷性前房出血|創傷性前房出血
 T15.01/T15.02/T15.00|corneal foreign body|角膜異物|
 T15.91/T15.92/T15.90|foreign body in eye|眼睛異物|鐵屑入眼;鐵屑噴到眼睛;異物入眼;砂子跑進眼睛
@@ -631,7 +636,8 @@ W01.0|slip and fall|滑倒|踩空滑倒
 W20.8|struck by falling object|被東西砸到|被重物砸到
 W23.0|caught in machine|手被機器夾到|被機器夾到;被門夾到
 K26.5|perforated duodenal ulcer|十二指腸潰瘍穿孔|duodenal ulcer perforation;duodenal ulcer with perforation
-K25.5|perforated gastric ulcer|胃潰瘍穿孔|gastric ulcer perforation;gastric ulcer with perforation;胃穿孔
+K25.5|perforated gastric ulcer|胃潰瘍穿孔|gastric ulcer perforation;gastric ulcer with perforation
+K31.89,K25.5|gastric perforation|胃穿孔|stomach perforation
 K86.1|chronic pancreatitis|慢性胰臟炎|
 K85.20|alcoholic pancreatitis|酒精性胰臟炎|急性酒精性胰臟炎
 K85.10|gallstone pancreatitis|膽石性胰臟炎|膽結石胰臟炎;biliary pancreatitis
@@ -640,10 +646,11 @@ B18.1|hepatitis B carrier|B型肝炎帶原|B肝帶原;B肝帶原者;慢性B型�
 B18.2|chronic hepatitis C|慢性C型肝炎|C型肝炎帶原;C肝帶原;hepatitis C carrier
 K64.8|internal hemorrhoids|內痔|
 K64.4|external hemorrhoids|外痔|
-J39.0,L02.11|deep neck infection|深頸部感染|深頸感染;咽後膿瘍;咽旁膿瘍;retropharyngeal abscess;parapharyngeal abscess
-I74.4,I74.3,I74.2|acute limb ischemia|急性肢體缺血|肢體急性缺血;急性肢體動脈栓塞
-I74.3|acute lower limb ischemia|急性下肢缺血|下肢急性缺血;下肢動脈栓塞
-I74.2|acute upper limb ischemia|急性上肢缺血|上肢急性缺血;上肢動脈栓塞
+J39.0,L02.11,K12.2|deep neck infection|深頸部感染|深頸感染
+J39.0|retropharyngeal abscess|咽後膿瘍|咽旁膿瘍;parapharyngeal abscess
+I74.4,I74.3,I74.2,I99.8|acute limb ischemia|急性肢體缺血|肢體急性缺血;急性肢體動脈栓塞
+I74.3,I99.8|acute lower limb ischemia|急性下肢缺血|下肢急性缺血;下肢動脈栓塞
+I74.2,I99.8|acute upper limb ischemia|急性上肢缺血|上肢急性缺血;上肢動脈栓塞
 B08.5|herpangina|疱疹性咽峽炎|皰疹性咽峽炎
 I61.3|pontine hemorrhage|橋腦出血|腦幹出血;brainstem hemorrhage;brain stem hemorrhage
 G44.009|cluster headache|叢集性頭痛|
@@ -662,7 +669,8 @@ T82.7|vascular graft infection|人工血管感染|廔管感染;洗腎廔管感�
 T80.219,T80.211,T80.212|port-A infection|port-A感染|人工血管注射座感染;port a infection;porta感染
 T62.0X1|mushroom poisoning|菇類中毒|毒菇中毒;野菇中毒
 H43.391/H43.392/H43.399/H43.393|floaters|飛蚊症|vitreous floaters
-K05.20|gum abscess|牙齦膿腫|牙齦膿瘍;gingival abscess;牙周膿瘍
+K05.20,K05.219|gum abscess|牙齦膿腫|牙齦膿瘍;gingival abscess
+K05.219|periodontal abscess|牙周膿瘍|牙周膿腫
 K02.9|dental caries|蛀牙|齲齒;tooth decay
 K11.20,B26.9|parotitis|腮腺炎|sialadenitis;唾液腺炎
 B26.9|mumps|流行性腮腺炎|
@@ -671,13 +679,13 @@ Z00.00|general checkup|健康檢查|體檢;physical checkup
 M65.4|de Quervain tenosynovitis|媽媽手|狄奎凡氏症;de quervain disease;de quervain
 M71.9|bursitis|滑囊炎|
 R47.01|aphasia|失語症|失語
-R29.810|facial weakness|顏面不對稱|嘴歪;嘴角歪斜;facial droop;facial asymmetry
+R29.810,Q67.0|facial weakness|顏面無力|嘴歪;嘴角歪斜;facial droop;顏面不對稱
 G81.91/G81.94/G81.90|hemiplegia|偏癱|半身癱瘓;hemiparesis;半邊癱瘓
 H91.91/H91.92/H91.90/H91.93|hearing loss|聽力下降|聽力喪失;聽力減退;聽力障礙
 R09.89|foreign body sensation in throat|喉嚨異物感|異物感
-M25.571/M25.572/M25.579|ankle pain|腳踝痛|腳踝疼痛;踝關節痛
-M25.531/M25.532/M25.539|wrist pain|手腕痛|手腕疼痛;腕關節痛
-M25.521/M25.522/M25.529|elbow pain|手肘痛|手肘疼痛;肘關節痛
+M25.571/M25.572/M25.579|ankle pain|腳踝痛|腳踝疼痛;踝關節痛;踝痛;踝疼痛;踝部疼痛;踝關節疼痛
+M25.531/M25.532/M25.539|wrist pain|手腕痛|手腕疼痛;腕關節痛;腕痛;腕部疼痛;腕關節疼痛
+M25.521/M25.522/M25.529|elbow pain|手肘痛|手肘疼痛;肘關節痛;肘痛;肘部疼痛;肘關節疼痛
 M79.651/M79.652/M79.659|thigh pain|大腿痛|大腿疼痛;股二頭肌疼痛;大腿後側疼痛
 M79.661/M79.662/M79.669|calf pain|小腿痛|小腿疼痛;lower leg pain
 M79.671/M79.672/M79.673|heel pain|腳跟痛|足跟痛;腳後跟痛;腳底痛;foot pain;腳痛
@@ -692,12 +700,14 @@ Q18.1|preauricular sinus|耳前瘻管|耳前瘻管感染;preauricular fistula
 B02.21|Ramsay Hunt syndrome|耳帶狀疱疹|耳帶狀皰疹;ramsay hunt
 H20.9|iritis|虹膜炎|虹彩炎
 K05.6|periodontal disease|牙周病|
-K05.20|pericoronitis|智齒發炎|智齒冠周炎;智齒周圍炎
+K05.30,K05.20|pericoronitis|智齒冠周炎|智齒發炎;智齒周圍炎;冠周炎
+K05.20|acute pericoronitis|急性冠周炎|急性智齒冠周炎
 K13.0|angular cheilitis|口角炎|
 B37.0|oral thrush|鵝口瘡|口腔念珠菌感染;oral candidiasis;thrush
 A74.9|chlamydia infection|披衣菌感染|
 A63.0|genital warts|尖銳濕疣|菜花;尖圭濕疣;condyloma;condyloma acuminatum
 B20,Z21|AIDS|愛滋病|後天免疫缺乏症候群;hiv disease;hiv感染;hiv infection
+Z21|asymptomatic HIV infection|無症狀hiv感染|asymptomatic hiv;hiv infection without symptoms;hiv帶原;hiv感染無症狀
 A08.11|norovirus gastroenteritis|諾羅病毒腸胃炎|諾羅病毒;諾羅病毒感染;norovirus
 A08.0|rotavirus gastroenteritis|輪狀病毒腸胃炎|輪狀病毒;輪狀病毒感染;rotavirus
 A04.72|Clostridioides difficile colitis|困難梭狀桿菌腸炎|困難梭狀桿菌;困難梭狀桿菌感染;偽膜性腸炎;cdi;c difficile colitis;pseudomembranous colitis
@@ -721,9 +731,12 @@ C73|thyroid cancer|甲狀腺癌|
 C79.51|bone metastasis|骨轉移|骨頭轉移;bone metastases;bone mets
 C79.31|brain metastasis|腦轉移|brain metastases;brain mets
 C78.7|liver metastasis|肝轉移|liver metastases;liver mets
+C78.01,C78.02|bilateral lung metastasis|雙側肺轉移|雙肺轉移;兩側肺轉移;bilateral lung metastases;bilateral lung mets
 C78.01/C78.02/C78.00|lung metastasis|肺轉移|lung metastases;lung mets
 C90.00|multiple myeloma|多發性骨髓瘤|
-K65.1|intra-abdominal abscess|腹內膿瘍|腹腔膿瘍;腹腔內膿瘍;骨盆膿瘍;骨盆腔膿瘍;pelvic abscess
+K65.1|intra-abdominal abscess|腹內膿瘍|腹腔膿瘍;腹腔內膿瘍
+N73.9|female pelvic abscess|女性骨盆腔膿瘍|女性骨盆膿瘍
+K65.1,N73.9|pelvic abscess|骨盆腔膿瘍|骨盆膿瘍
 K35.33|appendiceal abscess|闌尾膿瘍|盲腸膿瘍
 D73.3|splenic abscess|脾膿瘍|脾臟膿瘍
 K66.8|pneumoperitoneum|氣腹|腹腔游離氣體;free air
@@ -735,13 +748,15 @@ I65.21/I65.22/I65.29/I65.23|carotid stenosis|頸動脈狹窄|頸動脈阻塞;car
 I34.0|mitral regurgitation|二尖瓣逆流|二尖瓣閉鎖不全
 I51.81|takotsubo cardiomyopathy|章魚壺心肌症|心碎症候群;takotsubo;stress cardiomyopathy
 I45.6|WPW syndrome|WPW症候群|wpw;沃夫巴金森懷特症候群;wolff-parkinson-white syndrome
-R94.31,I45.81|prolonged QT|QT延長|qtc延長;qt prolongation;long qt
+R94.31,I45.81|prolonged QT|QT延長|qtc延長;qt prolongation
+I45.81|long QT syndrome|QT延長症候群|long qt;lqts
 I95.1|orthostatic hypotension|姿勢性低血壓|直立性低血壓;postural hypotension
 I80.01/I80.02/I80.00/I80.03|superficial thrombophlebitis|表淺性靜脈炎|表淺性血栓靜脈炎;下肢靜脈炎
 M35.00|Sjogren syndrome|乾燥症|修格蘭氏症候群;sjogren
 M33.10|dermatomyositis|皮肌炎|
 F01.50|vascular dementia|血管性失智|血管性失智症
-T85.09|VP shunt obstruction|腦室腹腔引流管阻塞|引流管阻塞;vp shunt阻塞;vp shunt malfunction
+T85.09|VP shunt obstruction|腦室腹腔引流管阻塞|vp shunt阻塞
+T85.01,T85.09|VP shunt malfunction|腦室腹腔引流管故障|vp shunt故障;vp shunt失靈
 M48.00|spinal stenosis|椎管狹窄|脊椎狹窄
 M48.061,M48.062|lumbar spinal stenosis|腰椎狹窄|腰椎椎管狹窄
 M47.812|cervical spondylosis|頸椎病|頸椎退化
@@ -754,7 +769,7 @@ D69.3|immune thrombocytopenic purpura|免疫性血小板低下紫斑症|itp
 M31.19|thrombotic thrombocytopenic purpura|血栓性血小板低下紫斑症|ttp
 D65|disseminated intravascular coagulation|瀰漫性血管內凝血|dic;瀰散性血管內凝血
 E22.2|SIADH|抗利尿激素分泌不當症候群|
-R45.88|nonsuicidal self-harm|自殘|自傷;self harm
+R45.88,T14.91|nonsuicidal self-harm|自殘|自傷;self harm
 R45.1|agitation|情緒激動|躁動;躁動不安
 T41.291|ketamine poisoning|K他命中毒|k他命過量;ketamine overdose
 T60.4X1|rodenticide poisoning|老鼠藥中毒|誤食老鼠藥;吃老鼠藥
@@ -773,7 +788,7 @@ M10.9|acute gout|急性痛風|痛風急性發作;gout flare
 T70.20,T70.29|altitude sickness|高山症|急性高山症;高原反應;acute mountain sickness
 T79.5|crush syndrome|擠壓症候群|壓砸症候群
 S25.02|traumatic aortic rupture|外傷性主動脈破裂|創傷性主動脈破裂
-S37.39|urethral rupture|尿道斷裂|尿道破裂;外傷性尿道斷裂
+S37.39,N36.8|urethral rupture|尿道斷裂|尿道破裂;外傷性尿道斷裂
 S37.30|urethral injury|尿道損傷|尿道受傷
 S39.840|penile fracture|陰莖折斷|陰莖斷裂;陰莖骨折;fracture of penis
 S31.41|hymen laceration|處女膜撕裂|處女膜裂傷
@@ -790,30 +805,33 @@ T14.8|muscle tear|肌肉撕裂|肌肉斷裂;肌肉挫傷;肌肉損傷;muscle con
 M24.00|joint loose body|關節游離體|關節內游離體;joint mouse
 M22.41/M22.42/M22.40|chondromalacia patella|髕骨軟骨軟化症|髕骨軟骨軟化;chondromalacia patellae
 M23.91/M23.92/M23.90|knee cartilage degeneration|膝蓋軟骨退化|膝軟骨磨損;膝蓋軟骨磨損
-M24.10|cartilage injury|軟骨損傷|軟骨斷裂;軟骨磨損;軟骨受傷;軟骨撕裂
+T14.8,M24.10|cartilage injury|軟骨損傷|軟骨斷裂;軟骨受傷;軟骨撕裂
+M24.10|cartilage wear|軟骨磨損|
 D16.9|chondroma|軟骨瘤|
-T55.1X1|detergent ingestion|清潔劑誤食|誤喝清潔劑
+T55.1X1|detergent ingestion|清潔劑誤食|誤喝清潔劑;誤食清潔劑;喝清潔劑
+T54.2X1|hydrochloric acid ingestion|誤食鹽酸|喝鹽酸;誤喝鹽酸;喝到鹽酸;鹽酸誤食
 T84.039|prosthetic joint loosening|人工關節鬆脫|
 T84.218|broken internal fixation device|鋼板斷裂|鋼釘斷裂;骨釘斷裂;骨板斷裂;broken plate
 T84.228|loose internal fixation device|鋼板鬆脫|鋼釘鬆脫;骨釘鬆脫;植入物鬆脫;內固定鬆脫
-S76.211/S76.212/S76.219|groin strain|鼠蹊部拉傷|鼠蹊拉傷;腹股溝拉傷;groin pull;pulled groin
+S76.211/S76.212/S76.219,S39.011|groin strain|鼠蹊部拉傷|鼠蹊拉傷;腹股溝拉傷;groin pull;pulled groin
 S76.011/S76.012/S76.019|hip strain|臀部拉傷|臀部肌肉拉傷;髖部拉傷;髂腰肌拉傷;iliopsoas strain;hip flexor strain;gluteal strain
 *S29.011|chest muscle strain|胸肌拉傷|胸大肌拉傷;胸大肌斷裂;胸大肌撕裂;胸部拉傷;胸部肌肉拉傷;肋間肌拉傷;pectoralis strain;pectoralis tear;intercostal strain
 *S39.011|abdominal muscle strain|腹肌拉傷|腹直肌拉傷;腹部拉傷;腹部肌肉拉傷
 S46.811/S46.812/S46.819|deltoid strain|三角肌拉傷|三角肌撕裂
-M93.271/M93.272/M93.279|osteochondral lesion of talus|距骨骨軟骨損傷|olt;talar dome lesion;talus osteochondral lesion
+M93.271/M93.272/M93.279|osteochondral lesion of talus|距骨骨軟骨損傷|~olt;talar dome lesion;talus osteochondral lesion
 S00.33,J34.89|nasal septal hematoma|鼻中隔血腫|septal hematoma
 H00.013/H00.016/H00.019|hordeolum|麥粒腫|針眼;stye;長針眼
-T58.2X2,T58.92|charcoal burning|燒炭|燒炭中毒
+T58.2X2,T58.2X1,T58.2X4|charcoal burning|燒炭|燒炭中毒
 S53.431/S53.432/S53.439,S53.21/S53.22/S53.20|RCL tear|橈側副韌帶斷裂|橈側副韌帶撕裂;radial collateral ligament tear
 G93.2|increased intracranial pressure|顱內壓升高|iicp;顱內高壓;腦壓升高
 M31.6|temporal arteritis|顳動脈炎|巨細胞動脈炎;giant cell arteritis
 D66|hemophilia|血友病|a型血友病;hemophilia a
 D57.1|sickle cell disease|鐮刀型貧血|鐮刀型紅血球疾病
 T82.119|pacemaker malfunction|節律器故障|心律調節器故障;節律器失靈
-L76.22|postoperative wound bleeding|術後傷口出血|術後出血;手術傷口出血
+L76.22,K91.840,N99.820,M96.830|postoperative wound bleeding|術後傷口出血|術後出血;手術傷口出血;postoperative bleeding;postoperative hemorrhage
 E87.5,Z99.2|hyperkalemia on dialysis|高血鉀 洗腎|洗腎 高血鉀;洗腎病人高血鉀
 T78.1|food allergy|食物過敏|食物過敏反應
+Z91.018|food allergy without reaction|食物過敏史|對食物過敏但未發作;food allergy status
 `+spineRows();
 const COMMON_DX_KEY = s => canonicalText(s).toLowerCase().replace(/\bfxs?\b/g,"fracture").replace(/\blac\b/g,"laceration")
   .replace(/([a-z0-9])\s+(?=[\u4e00-\u9fff])(?![左右雙兩])/g,"$1").replace(/([\u4e00-\u9fff])\s+(?=(?!(?:left|right|lt|rt|bilateral)$)[a-z0-9])/g,"$1").replace(/\s+/g," ").trim();
@@ -836,8 +854,15 @@ const commonCode = (c,side) => typeof c==="string" ? c : c[side||"U"]||c.U;
 
 /** 整句剛好是常用診斷（可帶左右、可帶「3 天」這類時間）→ 指定碼；不是就回 null。 */
 function commonDxCodes(q){
+  const hit=lookupCommonDx(q);
+  if(hit||!/疼痛/.test(q)) return hit;
+  // 「腹部疼痛」「左腳疼痛」＝「腹痛」「左腳痛」；表裡只列短的寫法
+  return lookupCommonDx(q.replace("疼痛","痛"))||lookupCommonDx(q.replace(/部?疼痛/,"痛"));
+}
+const DURATION_TAIL_RE=/[\s,，]*(?:約|已|了|\s)*(?:for )?[\d一二三兩四五六七八九十半數幾]+\s*個?(?:天|日|小時|分鐘|週|周|月|年|次|days?|hours?|weeks?)(?:了)?$/;
+function lookupCommonDx(q){
   const raw=COMMON_DX_KEY(q), k=raw.replace(/^(?:突然|反覆|一直|有)+/,"")
-    .replace(/[\s,，]*(?:約|已|了|\s)*(?:for )?[\d一二三兩四五六七八九十半數幾]+\s*個?(?:天|日|小時|分鐘|週|周|月|年|次|days?|hours?|weeks?)(?:了)?$/,"").trim();
+    .replace(DURATION_TAIL_RE,"").trim();
   // 「車禍 頭部外傷」「尾椎痛 跌倒」：車禍／跌倒只是受傷原因，用診斷去比。
   // 出血、氣血胸、剝離在外傷是另一組碼，不可去掉原因後當成非外傷，交回一般搜尋。
   const CAUSE="(?:(?:騎|開)?(?:機車|汽車|腳踏車|自行車|騎車)?(?:車禍|跌倒|摔倒|自摔|滑倒)|被車撞|被打)(?:後|致)?";
@@ -877,6 +902,6 @@ function suggestDx(q,max=8){
 
 // Node 端：掛到 globalThis 給 search_core.js 用；瀏覽器端已在同一作用域。
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { COMMON_DX, COMMON_DX_MAP, commonDxCodes, suggestDx };
+  module.exports = { DURATION_TAIL_RE, COMMON_DX, COMMON_DX_MAP, commonDxCodes, suggestDx };
   Object.assign(globalThis, module.exports);
 }

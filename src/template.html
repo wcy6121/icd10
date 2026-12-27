@@ -408,11 +408,20 @@
   <button class="basket-clear" onclick="clearBasket()">清除</button>
 </div></div>
 
-<script type="application/json" id="icdData">/*DATA*/</script>
 <script>
-// 資料當文字讀進來再 JSON.parse，比直接寫成 JS 物件快得多
-const icdData=document.getElementById("icdData"), DB=JSON.parse(icdData.textContent); icdData.remove();
-const SEVENTH = DB.seventh;
+// 獨立一小段，排在主程式前：不論檔案斷在哪裡，整頁讀完仍沒有資料就明講，不讓畫面一直停在「載入中」
+let loadFailed=false;
+const LOAD_FAILED="資料沒有下載完整，現在查不到碼。請重新整理網頁；若是另存的檔案，請重新下載。";
+document.addEventListener("DOMContentLoaded",()=>{
+  if(typeof DB!=="undefined"&&DB) return;
+  loadFailed=true;
+  document.getElementById("status").textContent="";
+  document.getElementById("out").innerHTML=`<div class="query-warning">${LOAD_FAILED}</div>`;
+});
+</script>
+<script>
+// 程式放在資料前面：資料還在下載時就能打字、看建議；資料到了由最後一段 script 呼叫 startData()
+let DB=null, SEVENTH={};
 /*CORE*/
 function seventhLabel(e,ch){
   if(ch==="B" && /fracture/i.test(e.en) && !e.s7.includes("C")) return "初期照護（開放性骨折）";
@@ -440,7 +449,7 @@ function buildIndex(until){
   }
   return ensureDF(IDX,until);
 }
-function finishIndex(){ if(!indexReady&&buildIndex(Infinity)) onIndexReady(); }
+function finishIndex(){ if(DB&&!indexReady&&buildIndex(Infinity)) onIndexReady(); }
 function onIndexReady(){
   indexReady=true;
   search(qel.value);         // 載入期間打的字，這時補搜尋
@@ -455,6 +464,7 @@ let SCOPE="all";
 let ACTIVE_PREFIXES=null;
 function search(q){
   finishIndex();   // 任何入口（含鍵盤選建議）都不可拿建到一半的索引去搜
+  if(!DB) return;  // 資料還沒到：先不搜，資料到了 onIndexReady 會補
   const out=document.getElementById("out");
   status("");
   const scoped = ACTIVE_PREFIXES && ACTIVE_PREFIXES.length;
@@ -624,9 +634,7 @@ document.getElementById("fbClearAll").onclick=()=>{
   }
 };
 
-document.getElementById("meta").textContent=DB.version.split("(")[0];
 const PAGE_UPDATED="/*PAGE_UPDATED*/";   // build_html.py 自動填：網頁內容有變才換成當天
-document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
 const qel=document.getElementById("q");
 let t;qel.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(indexReady)search(qel.value);},60);});
 let autoScoped=false;   // 外傷分頁是小人圖自動切的（非手動點分頁）；打字查新主題時自動退回「全部」
@@ -1099,6 +1107,7 @@ function zonePart(part,injury){
 }
 // 只亮有這種傷型碼的部位(2026-12-24)：沒有碼的不上色也點不到；多部位模式已選的照樣顯示
 function markZones(){
+  if(!indexReady) return;   // 沒有索引就判斷不了哪些部位有碼；索引建好會再跑一次
   let hidden=0;
   document.querySelectorAll(".zone").forEach(z=>{
     const own=z.dataset.part, part=z.classList.contains("fine")?own:zonePart(own,traumaInjury);
@@ -1243,6 +1252,7 @@ document.querySelectorAll("#sideSeg [data-side-mode]").forEach(b=>b.onclick=()=>
   hideChips();hideRefine();
 });
 document.querySelectorAll(".zone").forEach(z=>z.addEventListener("click",()=>{
+  if(!indexReady){ status(loadFailed?LOAD_FAILED:"資料還在下載，請稍等幾秒再點部位。"); return; }   // 不先記下來重播：等待期間可能又改了傷型或打了別的字
   if(z.classList.contains("none")) return;
   const part=zonePart(z.dataset.part,traumaInjury);
   const autoSide=z.dataset.side || "";
@@ -1353,6 +1363,7 @@ document.getElementById("multiClearBtn").onclick=()=>{
   renderMulti();
 };
 document.getElementById("multiAddAll").onclick=function(){
+  if(!indexReady||!multiSel.length) return;   // 沒選部位時不清掉畫面上的內容
   let i=0;
   document.getElementById("out").innerHTML=multiSel.map(s=>{
     const sug=multiSuggest(s.part,s.side,s.injury);
@@ -1438,7 +1449,27 @@ setTraumaVisible(true);
 qel.focus();
 document.addEventListener("click",finishIndex,true);
 if(qel.value) qel.dispatchEvent(new Event("input",{bubbles:true}));   // 頁面載完前就打了字
-indexStep();
+// 還原 src/pack_data.py 的壓縮格式：每筆＝前一筆的開頭幾個字＋不同的字＋前一筆的結尾幾個字
+function unpackEntries(p){
+  const D=new Uint8Array(128); [..."0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"].forEach((ch,i)=>D[ch.charCodeAt(0)]=i);
+  const column=([head,middle])=>{
+    let prev=""; return middle.split("\x7f").map((text,i)=>prev=prev.slice(0,D[head.charCodeAt(2*i)])+text+prev.slice(prev.length-D[head.charCodeAt(2*i+1)]));
+  };
+  const [c,en,zh,s7,k,ax]=["c","en","zh","s7","k","ax"].map(name=>column(p[name])), out=new Array(p.n);
+  for(let i=0;i<p.n;i++){ const e=out[i]={c:c[i],en:en[i],zh:zh[i],s7:s7[i],k:k[i]}; if(ax[i]) e.ax=ax[i]; }
+  for(const i of p.b) out[i].b=1;
+  return out;
+}
+function startData(){
+  // 資料當文字讀進來再 JSON.parse，比直接寫成 JS 物件快得多
+  const el=document.getElementById("icdData"), {packed,...db}=JSON.parse(el.textContent); el.remove();
+  db.entries=unpackEntries(packed); DB=db; SEVENTH=DB.seventh;
+  document.getElementById("meta").textContent=DB.version.split("(")[0];
+  document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
+  indexStep();
+}
 </script>
+<script type="application/json" id="icdData">/*DATA*/</script>
+<script>startData();</script>
 </body>
 </html>

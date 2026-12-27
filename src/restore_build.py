@@ -13,6 +13,8 @@ import json
 import re
 from pathlib import Path
 
+from pack_data import unpack_db
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX = ROOT / "index.html"
@@ -29,9 +31,12 @@ def extract_embedded_db(index_path: Path) -> tuple[dict[str, object], str]:
         raise ValueError(f"{index_path} 找不到 id=\"icdData\" 內嵌資料")
     decoder = json.JSONDecoder()
     value, consumed = decoder.raw_decode(html[marker.end():])
+    raw = html[marker.end():marker.end() + consumed]
+    if isinstance(value, dict) and "packed" in value:
+        value = unpack_db(value)
+        raw = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     if not isinstance(value, dict) or not isinstance(value.get("entries"), list):
         raise ValueError("index.html 的 DB 結構不完整")
-    raw = html[marker.end():marker.end() + consumed]
     return value, raw
 
 

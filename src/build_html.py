@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Mapping
 from zoneinfo import ZoneInfo
 
+from pack_data import pack_db
 from restore_build import restore_from_index
 
 
@@ -76,7 +77,8 @@ def render_with_date(template: str, replacements: Mapping[str, str]) -> str:
 
 def main() -> None:
     ensure_inputs()
-    data = javascript_safe_json(DATA.read_text(encoding="utf-8"))
+    packed = pack_db(json.loads(DATA.read_text(encoding="utf-8")))
+    data = javascript_safe_json(json.dumps(packed, ensure_ascii=False, separators=(",", ":")))
     lexicon = (ROOT / "src" / "lexicon.js").read_text(encoding="utf-8")
     common_dx = (ROOT / "src" / "common_dx.js").read_text(encoding="utf-8")
     search_core = (ROOT / "src" / "search_core.js").read_text(encoding="utf-8")
