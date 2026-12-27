@@ -65,6 +65,7 @@ jobs:
           path: ${{ runner.temp }}/sync
       - env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # PR 開在這個 fork，不是原作者的 repo
           UP: ${{ needs.build.outputs.upstream }}
         run: |
           TITLE="同步原作者更新 $UP"
