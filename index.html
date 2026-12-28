@@ -3358,7 +3358,7 @@ document.getElementById("fbClearAll").onclick=()=>{
   }
 };
 
-const PAGE_UPDATED="2026-12-27";   // build_html.py 自動填：網頁內容有變才換成當天
+const PAGE_UPDATED="2026-12-29";   // build_html.py 自動填：網頁內容有變才換成當天
 const qel=document.getElementById("q");
 let t;qel.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{if(indexReady)search(qel.value);},60);});
 let autoScoped=false;   // 外傷分頁是小人圖自動切的（非手動點分頁）；打字查新主題時自動退回「全部」
@@ -4189,7 +4189,7 @@ function startData(){
   const el=document.getElementById("icdData"), {packed,...db}=JSON.parse(el.textContent); el.remove();
   db.entries=unpackEntries(packed); DB=db; SEVENTH=DB.seventh;
   document.getElementById("meta").textContent=DB.version.split("(")[0];
-  document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
+  document.getElementById("ver").textContent="網頁更新："+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
   indexStep();
 }
 </script>
