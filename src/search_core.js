@@ -456,7 +456,7 @@ function splitInjuries(clause){
 }
 // 否定詞後面只有身體組織的字＋傷型才算；「無名指骨折」「無移位骨折」「無外傷性骨折」不在此列
 const NEG_TISSUE="(?:[鼻頷顎半月板盂唇韌帶肌腱軟骨內外側前後上下十字關節肋脊椎顱股脛腓橈尺肱髕盆鎖掌指趾跟阿基里斯旋轉袖肉開放閉鎖性頭腳足手腿膝踝肘腕肩髖胸腰頸臂部左右大小第一二三四五六七八九十蹠蹼骰楔\\d\\s]|非?移位性|粉碎性|複雜性|周邊|退化性|陳舊性|反覆|復發性|\\b(?:acl|pcl|mcl|lcl|ucl|tfcc|slap)\\b)*";
-const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷史?|傷口|(?<=[唇板骨節])退化)";
+const NEG_INJ="(?:骨折|骨裂|脫臼|脫位|撕裂傷?|斷裂|扭傷|挫傷|擦傷|裂傷|割傷|切傷|刺傷|穿刺傷|撞傷|咬傷|燙傷|燒燙傷|燒傷|瘀傷|瘀青|拉傷|損傷|受傷|外傷史?|傷口|無力|(?<=[唇板骨節])退化)";
 const NEG_ONE="(?<!有)(?:並無|並未|沒有|沒|無|未有|未見)(?:有|明顯的?|任何|合併|伴有|急性)*"+NEG_TISSUE+NEG_INJ+"(?:(?:或|及|和|與|跟|、)"+NEG_TISSUE+NEG_INJ+")*";
 const NEG_INJURY=NEG_ONE+"(?:\\s*(?:合併|而且|且|也|並且?|及|和|與)?\\s*"+NEG_ONE+")*";
 const NEG_INJURY_RE=new RegExp("^(.*?)"+NEG_INJURY+"(?:\\s*(?:無|沒有?)意識喪失)?[\\s。.!！]*$","i");
@@ -522,7 +522,7 @@ function analyzeQuery(q){
     const negEn=/^(?:no\b|denies?\b|denied\b|negative\s+for\b|(?:no|without)\s+evidence\s+of\b|absence\s+of\b|ruled?\s+out\b|r\s*\/\s*o\b|exclude(?:d)?\b)/i;
     const uncertainEn=/^(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|consider|likely|may\s+be|could\s+be|query)\b/i;
     const negZh=/^(?:否認|否定|未見|未發現|排除|已排除|沒有|無證據|無明顯|無任何|無(?:肺炎|糖尿病|骨折|胸痛|感染|出血|發燒|發熱|呼吸困難|心臟衰竭|腫瘤|癌))/;
-    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除|(?:有沒有|有無)(?!家可歸|.{0,3}意識))/;
+    const uncertainZh=/^(?:疑似|懷疑|考慮|可能|待排|不排除|(?:有沒有|有無)(?!力|家可歸|.{0,3}意識))/;
     const uncertainAnywhere=/\b(?:possible|possibly|probable|probably|suspected?|suspicious\s+for|concern\s+for|may\s+be|could\s+be|rule\s+out|r\s*\/\s*o)\b/i;
     const uncertainZhAnywhere=/(?:疑似|懷疑|考慮|可能|待排|不排除)/;
     const negAnywhere=/\b(?:denies?|denied|negative\s+for|(?:no|without)\s+evidence\s+of|absence\s+of|ruled?\s+out)\b/i;
@@ -556,7 +556,7 @@ function analyzeQuery(q){
     }
 
     // 「右膝疼痛有無骨折」：待確認的只有後段，前段的症狀或傷照查
-    const ask=clause.match(/^(.*?\S)\s*(?:有沒有|有無)(?!家可歸|.{0,3}意識)(.+)$/);
+    const ask=clause.match(/^(.*?\S)\s*(?:有沒有|有無)(?!力|家可歸|.{0,3}意識)(.+)$/);
     if(ask&&!/不確定|不知/.test(ask[1])){
       warnings.push("已略過未確認的診斷：「"+ask[2].trim()+"」；請確認為確診後再查碼。");
       clause=ask[1].trim();
@@ -566,7 +566,7 @@ function analyzeQuery(q){
     const negInj=clause.match(NEG_INJURY_RE);
     if(negInj){
       warnings.push("已略過否定診斷：「"+clause.slice(negInj[1].length)+"」；否定內容不會當成確診搜尋。");
-      clause=negInj[1].trim();
+      clause=negInj[1].replace(/[\s,，]*(?:但是?|不過|可是)?\s*$/,"").trim();
       if(!clause||BODY_ONLY_RE.test(clause)) continue;
     }
 
