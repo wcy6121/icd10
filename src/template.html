@@ -1472,7 +1472,7 @@ function startData(){
   const el=document.getElementById("icdData"), {packed,...db}=JSON.parse(el.textContent); el.remove();
   db.entries=unpackEntries(packed); DB=db; SEVENTH=DB.seventh;
   document.getElementById("meta").textContent=DB.version.split("(")[0];
-  document.getElementById("ver").textContent="網頁更新 "+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
+  document.getElementById("ver").textContent="網頁更新："+PAGE_UPDATED+"｜"+DB.version+"｜共 "+DB.entries.length+" 診斷條目（全章節）｜離線單檔";
   indexStep();
 }
 </script>
